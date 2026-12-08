@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { call, createWorkspace, firstMail, inbox, install, OWNER, SMTP, type TestWorkspace, until } from './thormail.ts';
+import { call, createWorkspace, firstMail, inbox, install, OWNER, review, SMTP, SMTP_ADAPTER, type TestWorkspace, until } from './thormail.ts';
 
 let smtp: string;
 let shop: TestWorkspace;
 
 before(async () => {
-    smtp = await install('thormail-adapter-smtp', '1.0.6');
+    smtp = await install(SMTP_ADAPTER.name, SMTP_ADAPTER.version);
     shop = await createWorkspace('Shop');
     await shop.connect(smtp, SMTP);
+});
+
+test('the published SMTP adapter is reviewed as one of the project, from its npm provenance', async () => {
+    const publisher = (await review(SMTP_ADAPTER.name, SMTP_ADAPTER.version)).find(({ name }) => name === 'Publisher');
+    assert.equal(publisher?.status, 'pass', JSON.stringify(publisher));
 });
 
 test('a new user connects a provider, tries it and sends the first message', async () => {

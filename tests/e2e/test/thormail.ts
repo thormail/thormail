@@ -1,8 +1,20 @@
+import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const API = process.env.THORMAIL_URL ?? 'http://app-backend:4000';
 const MAILBOX = process.env.MAILPIT_URL ?? 'http://mailpit:8025';
 export const OWNER = { email: 'owner@example.com', password: process.env.OWNER_PASSWORD ?? '' };
+
+/**
+ * The published adapter that the tests install from npm, at the version of the devDependencies of this package, so
+ * Dependabot proposes each new version and the whole suite tries it first. The other adapters are tested by their own
+ * repositories, against the published images.
+ */
+export const SMTP_ADAPTER = {
+    name: 'thormail-adapter-smtp',
+    version: (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { devDependencies: Record<string, string> })
+        .devDependencies['thormail-adapter-smtp'] ?? ''
+};
 
 export const SMTP = {
     host: 'mailpit', port: '1025', secure: 'false', auth_user: 'user', auth_pass: 'password', fromEmail: 'shop@example.com', fromName: 'Shop'
@@ -81,6 +93,13 @@ export async function createWorkspace(name: string) {
     };
 }
 export type TestWorkspace = Awaited<ReturnType<typeof createWorkspace>>;
+
+/** The review that the owner sees before installing an adapter from npm. */
+export async function review(packageName: string, version: string): Promise<{ name: string; status: string; details: string }[]> {
+    const token = await (session ??= signIn());
+    const { analysis } = await request(token, 'POST', '/api/modules/analyze', { packageName, version });
+    return analysis.auditLog;
+}
 
 /** Installs an adapter from npm, as the dashboard does. @returns Its identifier. */
 export async function install(packageName: string, version: string): Promise<string> {
