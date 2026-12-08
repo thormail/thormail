@@ -84,6 +84,10 @@ export function createAuthRoutes({ counters, sessions, login, passwordReset, acc
         response.json({ success: true, message: 'auth.password_changed', token: sessions.createToken({ ...session, sessionVersion }) });
     });
 
+    router.post('/renew', sessions.middleware, (request, response) => {
+        response.json({ token: sessions.renew(request.user as Session) });
+    });
+
     router.get('/me', sessions.middleware, async (request, response) => {
         response.json({ user: await account.me(request.user as Session) });
     });

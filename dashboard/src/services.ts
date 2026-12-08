@@ -3,6 +3,7 @@ import { ApiClient, type Query } from './api/client.ts';
 import { LiveConnection } from './data/live-connection.ts';
 import { QueryCache, type QueryState, type Topic } from './data/query-cache.ts';
 import { followSession } from './session/follow-session.ts';
+import { SessionRenewal } from './session/session-renewal.ts';
 import { type Session, SessionStore } from './session/session-store.ts';
 
 interface Services {
@@ -27,9 +28,17 @@ export function createServices(): Services {
     const live = new LiveConnection({ url: baseUrl ? new URL(baseUrl).origin : window.location.origin, getToken, queries });
 
     followSession({ sessions, queries, live });
+    const renewal = new SessionRenewal({
+        sessions, renew: () => api.post<{ token: string }>('/api/auth/renew'), isVisible: () => document.visibilityState === 'visible'
+    });
+    renewal.start();
     // Another tab signed out, or somebody else signed in there.
     window.addEventListener('storage', () => sessions.sync());
-    document.addEventListener('visibilitychange', () => queries.resume());
+    document.addEventListener('visibilitychange', () => {
+        queries.resume();
+        // A computer that slept may come back near the end of the session.
+        void renewal.check();
+    });
     return { api, sessions, queries, live };
 }
 

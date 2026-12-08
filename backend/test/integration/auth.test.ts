@@ -62,6 +62,27 @@ test('a session ends when the user is suspended or leaves the workspace, and the
     assert.equal((await members('invalid')).json.error, 'auth.invalid_token');
 });
 
+const claimsOf = (token: string) => JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()) as { exp: number; s: number };
+
+test('a session is renewed while it is used, up to 30 days after the sign-in, and still ends at once when it is revoked', async () => {
+    const { json: signedIn } = await login();
+    const { status, json: renewed } = await post('renew', {}, { token: signedIn.token });
+    assert.equal(status, 200);
+    assert.ok(claimsOf(renewed.token).exp >= claimsOf(signedIn.token).exp);
+    assert.equal(claimsOf(renewed.token).s, claimsOf(signedIn.token).s, 'the time of the sign-in does not move');
+    assert.equal((await members(renewed.token)).status, 200);
+
+    const now = Math.floor(Date.now() / 1000);
+    const session = { userId, email, workspaceId: workspace.id, v: 0 };
+    assert.equal((await post('renew', {}, { token: backend.signToken({ ...session, s: now - 29 * 86_400 }, 3600) })).status, 200);
+    assert.equal((await post('renew', {}, { token: backend.signToken({ ...session, s: now - 31 * 86_400 }, 3600) })).status, 401, 'a new sign-in after 30 days');
+    const older = (await post('renew', {}, { token: backend.signToken(session, 3600) })).json.token;
+    assert.ok(Math.abs(claimsOf(older).s - now) < 5, 'a token of the previous version counts from when it was made');
+
+    await backend.db.query('UPDATE users SET session_version = session_version + 1 WHERE id = $1', [userId]);
+    assert.equal((await post('renew', {}, { token: renewed.token })).status, 401, 'signing out elsewhere also ends the renewals');
+});
+
 test('an account is locked after 5 failures, also when they are simultaneous', async () => {
     const answers = await Promise.all(Array.from({ length: 12 }, () => login('wrong')));
     assert.equal(answers.filter(answer => answer.status === 401).length, 4);
