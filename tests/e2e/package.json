@@ -31,7 +31,7 @@
     "thormail-adapter-onesignal": "1.1.0",
     "thormail-adapter-resend": "1.0.2",
     "thormail-adapter-ses": "1.1.0",
-    "thormail-adapter-smtp": "1.0.6",
+    "thormail-adapter-smtp": "1.1.0",
     "thormail-adapter-telegram": "1.0.3",
     "typescript": "^7.0.2"
   }
