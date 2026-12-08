@@ -77,6 +77,7 @@ export async function createWorkspace(name: string) {
 
     return {
         id: id as string,
+        apiKey: apiKey as string,
         /** What the dashboard does. It throws if the answer is an error. */
         manage: (method: string, path: string, body?: unknown) => request(token, method, path, body),
         connect: (identifier: string, credentials: object, settings: object = {}) =>

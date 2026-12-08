@@ -22,8 +22,8 @@ export interface PublishOptions {
     files?: Record<string, string>;
 }
 
-/** A local npm registry with the packages of a test. */
-export async function startNpmRegistry() {
+/** A local npm registry with the packages of a test. @param host Address of this computer for the ones that use it. */
+export async function startNpmRegistry(host = '127.0.0.1') {
     const folder = await mkdtemp(join(tmpdir(), 'npm-registry-'));
     const packages = new Map<string, Map<string, Published>>();
     const advisories: Record<string, { title: string; severity: string }[]> = {};
@@ -70,8 +70,8 @@ export async function startNpmRegistry() {
         if (!versions) return response.writeHead(404).end('{}');
         return file ? response.end(versions.get(file.replace('.tgz', ''))?.tarball) : answer(describe(name, versions));
     });
-    await new Promise<void>(resolve => { server.listen(0, '127.0.0.1', resolve); });
-    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    await new Promise<void>(resolve => { server.listen(0, host, resolve); });
+    const url = `http://${host}:${(server.address() as AddressInfo).port}`;
 
     return {
         url,
