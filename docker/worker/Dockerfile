@@ -1,5 +1,5 @@
 # Build from the root of the repository: docker build -f docker/worker/Dockerfile .
-FROM node:24-slim
+FROM node:26-slim
 
 ENV NODE_ENV=production \
     EXTENSIONS_PATH=/app/extensions \
