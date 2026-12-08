@@ -13,6 +13,7 @@ import { Delivery } from './delivery/delivery.ts';
 import { JobLog } from './delivery/job-log.ts';
 import { JobQueue } from './delivery/queue.ts';
 import { SuppressionFilter } from './delivery/suppression.ts';
+import { touch } from './node/alive-file.ts';
 import { Heartbeat } from './node/heartbeat.ts';
 import { resolveWorkerId } from './node/identity.ts';
 import { Worker } from './worker.ts';
@@ -64,7 +65,8 @@ async function main(): Promise<void> {
     const queue = new JobQueue(pool);
     const heartbeat = new Heartbeat({
         pool, logger, workerId, workerName: config.workerName, concurrency: config.concurrency,
-        adapterStats: () => ({ active_workspaces: directory.workspaceCount, paused_adapters: directory.pausedCount })
+        adapterStats: () => ({ active_workspaces: directory.workspaceCount, paused_adapters: directory.pausedCount }),
+        ...config.aliveFile !== undefined && { onSaved: touch(config.aliveFile) }
     });
     const delivery = new Delivery({ queue, directory, quota, log, logger, maxAttempts: config.maxAttempts });
     worker = new Worker({

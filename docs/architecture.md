@@ -74,7 +74,7 @@ An adapter with a quota takes one unit in PostgreSQL before each send, so all th
 | Migrations | `backend/database/migrations` | SQL files that the master backend runs in order at startup |
 | Worker: delivery | `worker/src/delivery` | Claiming jobs, choosing the adapter, sending, retries and job history |
 | Worker: adapters | `worker/src/adapters` | Installing and loading the packages, workspace configurations, pauses and quotas |
-| Worker: node | `worker/src/node` | Identity and heartbeat of the worker |
+| Worker: node | `worker/src/node` | Identity and heartbeat of the worker, and the file that tells the health check of its image that it is alive |
 | Shared | `shared/src` | Encryption, database options and signals, templates, logger, configuration and adapter packages. The backend and the worker use it, and the dashboard uses its template engine and the format of the alerts and reports |
 | Dashboard | `dashboard/src`, `dashboard/server` | React application in English and Spanish. The build is only static files, and `server` serves them in the Docker image |
 

@@ -21,6 +21,7 @@ export class Heartbeat {
     readonly #workerName: string;
     readonly #concurrency: number;
     readonly #adapterStats: () => { active_workspaces: number; paused_adapters: number };
+    readonly #onSaved: () => Promise<void>;
     readonly #startedAt = new Date();
     readonly #session = { success: 0, failed: 0 };
     #activeJobs = 0;
@@ -29,7 +30,7 @@ export class Heartbeat {
     #cpu = process.cpuUsage();
     #timer: NodeJS.Timeout | undefined;
 
-    constructor({ pool, logger, workerId, workerName, concurrency, adapterStats }: {
+    constructor({ pool, logger, workerId, workerName, concurrency, adapterStats, onSaved = async () => {} }: {
         pool: Pool;
         logger: Logger;
         workerId: string;
@@ -37,6 +38,8 @@ export class Heartbeat {
         /** Messages that it can send at the same time. */
         concurrency: number;
         adapterStats: () => { active_workspaces: number; paused_adapters: number };
+        /** Called after each heartbeat that reached the database, so a health check knows that the worker is alive. */
+        onSaved?: () => Promise<void>;
     }) {
         this.#pool = pool;
         this.#logger = logger;
@@ -44,6 +47,7 @@ export class Heartbeat {
         this.#workerName = workerName;
         this.#concurrency = concurrency;
         this.#adapterStats = adapterStats;
+        this.#onSaved = onSaved;
     }
 
     async start(): Promise<void> {
@@ -120,6 +124,8 @@ export class Heartbeat {
             ]);
         } catch (error) {
             this.#logger.warn('Heartbeat not saved', { error });
+            return;
         }
+        await this.#onSaved().catch((error: unknown) => this.#logger.warn('Health file not written', { error }));
     }
 }

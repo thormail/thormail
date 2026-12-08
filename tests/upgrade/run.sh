@@ -21,9 +21,15 @@ step wait http://old-backend:4000
 # The steps of the update guide: a copy of the database of the beta, restored in a new installation before it starts.
 # The beta stops first, so nothing changes after the copy.
 docker compose stop old-backend
+# The values of the .env of the beta, which step 2 reads. The installer of the beta made DB_USER the superuser.
+DB_USER=thormail DB_PASSWORD=thormail DB_NAME=thormail
+beta_sql() { docker compose exec -T -e PGPASSWORD="$DB_PASSWORD" postgres psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -Atc "$1"; }
+# A user of the beta kept the messages for 120 days: the update must keep it.
+beta_sql "UPDATE partman.part_config SET retention = '120 days' WHERE parent_table = 'public.email_queue'" > /dev/null
+partman=$(beta_sql "SELECT extversion FROM pg_extension WHERE extname = 'pg_partman'")
+[ "$partman" = 5.2.0 ] || { echo "The beta has pg_partman $partman: the new database needs PG_PARTMAN_VERSION=$partman" >&2; exit 1; }
 DUMP=$(mktemp)
-# The database of the beta asks for the password also inside its container, so it comes from the variables of the container.
-docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -Fc -h 127.0.0.1 -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$DUMP"
+docker compose exec -T -e PGPASSWORD="$DB_PASSWORD" postgres pg_dump -Fc -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" > "$DUMP"
 docker compose --profile new up -d --wait new-postgres
 docker compose exec -T new-postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --role="$POSTGRES_USER" -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$DUMP"
 rm -f "$DUMP"
