@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { Providers, type ReceivedRequest } from './providers.ts';
 import { call, createWorkspace, firstMail, install, SMTP, type TestWorkspace, until } from './thormail.ts';
+
+/**
+ * The versions under test are the devDependencies of this package, so Dependabot proposes each new version of an
+ * adapter and the whole suite tries it before it is accepted.
+ */
+const { devDependencies } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { devDependencies: Record<string, string> };
+function versionOf(name: string): string {
+    const version = devDependencies[`thormail-adapter-${name}`];
+    if (!version || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`thormail-adapter-${name} needs an exact version in tests/e2e/package.json`);
+    return version;
+}
 
 const providers = new Providers();
 before(() => providers.start());
@@ -12,7 +24,6 @@ const WEBHOOK_SECRET = Buffer.from('a secret of the tests').toString('base64');
 
 interface PublishedAdapter {
     name: string;
-    version: string;
     type?: string;
     to?: string;
     config: Record<string, unknown>;
@@ -28,9 +39,9 @@ interface PublishedAdapter {
 }
 
 const ADAPTERS: PublishedAdapter[] = [
-    { name: 'smtp', version: '1.0.6', config: SMTP },
+    { name: 'smtp', config: SMTP },
     {
-        name: 'resend', version: '1.0.2', host: 'api.resend.com',
+        name: 'resend', host: 'api.resend.com',
         config: { apiKey: 'key', fromEmail: 'shop@example.com', webhookSigningSecret: `whsec_${WEBHOOK_SECRET}` },
         success: id => ({ id }),
         read: ({ body }) => [body.to[0], body.subject, body.html],
@@ -43,7 +54,7 @@ const ADAPTERS: PublishedAdapter[] = [
         }
     },
     {
-        name: 'mandrill-email', version: '1.0.0', host: 'mandrillapp.com',
+        name: 'mandrill-email', host: 'mandrillapp.com',
         config: { apiKey: 'key', fromEmail: 'shop@example.com' },
         success: id => [{ _id: id, status: 'sent' }],
         read: ({ body }) => [body.message.to[0].email, body.message.subject, body.message.html],
@@ -51,7 +62,7 @@ const ADAPTERS: PublishedAdapter[] = [
         opened: id => ({ body: { mandrill_events: JSON.stringify([{ event: 'open', msg: { _id: id } }]) }, headers: {} })
     },
     {
-        name: 'onesignal', version: '1.1.0', host: 'api.onesignal.com',
+        name: 'onesignal', host: 'api.onesignal.com',
         config: { appId: 'app', apiKey: 'key', fromEmail: 'shop@example.com', webhookHeaderKey: 'X-Token', webhookHeaderValue: 'right' },
         success: id => ({ id }),
         read: ({ body }) => [body.email_to[0], body.email_subject, body.email_body],
@@ -59,21 +70,21 @@ const ADAPTERS: PublishedAdapter[] = [
         opened: id => ({ body: { kind: 'opened', message: { id } }, headers: { 'x-token': 'right' } })
     },
     {
-        name: 'ses', version: '1.1.0', host: 'ses.test',
+        name: 'ses', host: 'ses.test',
         config: { region: 'us-east-1', accessKeyId: 'key', secretAccessKey: 'secret', fromEmail: 'shop@example.com', endpoint: 'https://ses.test' },
         success: id => ({ MessageId: id }),
         read: ({ body }) => [body.Destination.ToAddresses[0], body.Content.Simple.Subject.Data, body.Content.Simple.Body.Html.Data],
         busy: { status: 503, body: { message: 'Service unavailable' } }
     },
     {
-        name: 'telegram', version: '1.0.3', host: 'api.telegram.org', type: 'TELEGRAM', to: '12345',
+        name: 'telegram', host: 'api.telegram.org', type: 'TELEGRAM', to: '12345',
         config: { botToken: '1:token' },
         success: id => ({ ok: true, result: { message_id: id } }),
         read: ({ body }) => [body.chat_id, 'Hello', body.text],
         busy: { status: 502, body: { ok: false, error_code: 502, description: 'Bad Gateway' } }
     },
     {
-        name: 'generic-rest', version: '1.0.5', host: 'rest.test', type: 'REST',
+        name: 'generic-rest', host: 'rest.test', type: 'REST',
         config: { baseUrl: 'https://rest.test/send', method: 'POST', successStatus: '200' },
         success: id => ({ id }),
         read: ({ body }) => [body.to, body.subject, body.content],
@@ -81,7 +92,7 @@ const ADAPTERS: PublishedAdapter[] = [
     }
 ];
 
-for (const { name, version, type, to = `${name}@example.com`, config, host, success, read, busy, opened } of ADAPTERS) {
+for (const { name, type, to = `${name}@example.com`, config, host, success, read, busy, opened } of ADAPTERS) {
     describe(`thormail-adapter-${name}`, () => {
         let workspace: TestWorkspace;
         let identifier: string;
@@ -89,7 +100,7 @@ for (const { name, version, type, to = `${name}@example.com`, config, host, succ
         const message = { to, subject: 'Hello', body: '<b>Text {{n}}</b>', data: { n: 1 }, ...type && { type } };
 
         before(async () => {
-            identifier = await install(`thormail-adapter-${name}`, version);
+            identifier = await install(`thormail-adapter-${name}`, versionOf(name));
             workspace = await createWorkspace(name);
             await workspace.connect(identifier, config);
             if (host && success) providers.answers.set(host, () => ({ body: success(providerId) }));

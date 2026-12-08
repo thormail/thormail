@@ -27,7 +27,7 @@ You need a role that can create or change connections, such as the default roles
 
 In **Adapters > Repository**, choose one. ThorMail downloads it and reviews its code before the installation, and shows what it found.
 
-An adapter runs inside ThorMail with full access to it. The review reduces the risk but does not remove it, so install only the ones that you trust. These are from the ThorMail project:
+An adapter runs inside ThorMail with full access to it. The review reduces the risk but does not remove it, so install only the ones that you trust. The review says that an adapter is from the ThorMail project when an account of the project published it, or when GitHub Actions of the [official repository](https://github.com/thormail/thormail-ecosystem) did, as its npm provenance proves. These are from the ThorMail project:
 
 | Package | Sends with |
 |---|---|

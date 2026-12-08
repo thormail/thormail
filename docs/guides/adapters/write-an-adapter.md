@@ -25,7 +25,7 @@ This guide makes a complete adapter for an invented service. Everything that Tho
 
 ### 1. Create the package
 
-The name starts with `thormail-adapter-`. The entry file is `index.js`, in JavaScript: Node.js does not run TypeScript inside `node_modules`.
+The name starts with `thormail-adapter-`, without a scope. This example is plain JavaScript in `index.js`, so it needs no build. To write it in TypeScript, see [Write it in TypeScript](#write-it-in-typescript).
 
 ```json
 {
@@ -199,3 +199,27 @@ The repository finds the packages by their name, so it can take a few minutes un
 - Publish code that a person can read: without minifying it and without long encoded texts.
 - Do not use install scripts. ThorMail never runs them.
 - Write the license in `package.json`.
+
+When GitHub Actions publishes it with npm trusted publishing, the review reads from its provenance which repository published it. Only the adapters of the [official repository](https://github.com/thormail/thormail-ecosystem) show as published by the ThorMail project. Do you want yours to be official? Propose it there.
+
+## Write it in TypeScript
+
+Node.js does not run TypeScript inside `node_modules`, so publish the JavaScript that `tsc` builds, with its types:
+
+```jsonc
+{
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc", "prepublishOnly": "npm run build" }
+}
+```
+
+- `exports` needs the `default` condition: ThorMail finds the entry as `require.resolve` does, and does not find an entry that has only `import`.
+- Build an ES module, with the class as `export default`. Built to CommonJS, `export default` becomes `exports.default`, which ThorMail does not load.
+- In `tsconfig.json`, use `"sourceMap": true` and not `inlineSourceMap`: the review warns about long encoded texts in the code.
+- Build in `prepublishOnly`, never in `prepare` or `postinstall`: ThorMail installs without scripts.
+
+The [adapters of the project](https://github.com/thormail/thormail-ecosystem) are written this way.

@@ -26,6 +26,13 @@
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
     "playwright-core": "1.61.0",
+    "thormail-adapter-generic-rest": "1.0.5",
+    "thormail-adapter-mandrill-email": "1.0.0",
+    "thormail-adapter-onesignal": "1.1.0",
+    "thormail-adapter-resend": "1.0.2",
+    "thormail-adapter-ses": "1.1.0",
+    "thormail-adapter-smtp": "1.0.6",
+    "thormail-adapter-telegram": "1.0.3",
     "typescript": "^7.0.2"
   }
 }

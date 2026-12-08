@@ -6,12 +6,12 @@ title: Adapter interface
 status: active
 summary: What an npm package must export so ThorMail can configure it and send messages through it.
 owner: ThorMail maintainers
-updated: 2026-12-07
+updated: 2026-12-08
 area: adapter
 paths: shared/src/adapters/**, worker/src/adapters/**, worker/src/delivery/send.ts, backend/src/adapters/**, backend/src/webhooks/**
-version: 1.1
+version: 1.2
 consumers: thormail-adapter-* packages
-enforced_by: assertAdapterClass in shared/src/adapters/packages.ts, backend/test/integration/adapters.test.ts and worker/test/integration
+enforced_by: assertAdapterClass in shared/src/adapters/packages.ts, shared/test/packages.test.ts, backend/test/integration/adapters.test.ts and worker/test/integration
 tags: adapters, npm, providers
 ---
 
@@ -88,7 +88,10 @@ When the message has `data`, `subject` and `body` arrive with the template varia
 - Use a default export. The worker does not load named exports.
 - An adapter without `type` handles email. An adapter with another `type` handles only messages of that same type.
 - The package loads in less than 5 seconds. The constructor makes no network calls: the backend creates an adapter for each webhook and each test of the credentials.
-- The entry file is `index.js` in the root of the package. It is JavaScript: Node.js does not run TypeScript inside `node_modules`.
+- The entry is the file that `main` or `exports` of `package.json` gives, found as `require.resolve` finds it: `exports` needs a `default` or a `require` condition, because one with only `import` is not found. A built package, such as `dist/index.js`, works.
+- The entry is JavaScript: Node.js does not run TypeScript inside `node_modules`. Write the adapter in TypeScript if you want, and publish its build.
+- In an ES module, the class is the `export default`. In CommonJS, it is `module.exports`: TypeScript builds `export default` to CommonJS as `exports.default`, which ThorMail does not load.
+- Source maps go in their own `.map` files. An inline map is a long encoded text, and the review before the installation warns about it.
 - The package works without install scripts. ThorMail installs it with `--ignore-scripts`.
 - `sendMail` has 30 seconds. After that, ThorMail treats the send as a temporary error, even if the provider accepted the message.
 - `idempotencyKey` is the same in every attempt of a job. It is unique only inside one ThorMail database. Pass it to the provider when it supports one.
