@@ -37,6 +37,7 @@ import { DailyCounts } from './statistics/daily-counts.ts';
 import { SuppressionList } from './suppression/suppression-list.ts';
 import { TemplateLibrary } from './templates/template-library.ts';
 import { TemplateStore } from './templates/template-store.ts';
+import { EarlyEvents } from './webhooks/early-events.ts';
 import { WebhookService } from './webhooks/webhook-service.ts';
 import { WorkerList } from './workers/worker-list.ts';
 import { WorkspaceStore } from './workspaces/workspace-store.ts';
@@ -66,7 +67,7 @@ const registry = new AdapterRegistry({ database: pool, folder: config.extensions
 export const npm = new NpmClient(() => registry.npmRegistry());
 export const installer = new AdapterInstaller({ pool, npm, registry, logger, secret: config.jwtSecret });
 export const configuredAdapters = new ConfiguredAdapters({ pool, registry, cipher });
-export const webhooks = new WebhookService({ pool, adapters: configuredAdapters, suppression, activity, logger });
+export const webhooks = new WebhookService({ pool, adapters: configuredAdapters, early: new EarlyEvents({ pool, logger }), suppression, activity, logger });
 export const workspaces = new WorkspaceStore(pool);
 export const roles = new RoleStore(pool);
 export const members = new MemberStore({ pool, systemEmail, logger, roles });
@@ -123,6 +124,7 @@ export function startAdapters(): void {
 export async function startMaintenance(): Promise<void> {
     await partitions.maintain().catch((error: unknown) => logger.error('Partitions not ready. They are tried again in an hour', { error }));
 
+    scheduler.every(2, 'Apply the results that arrived before their message was saved', () => webhooks.applyEarly());
     scheduler.every(10, 'Delete the workers that are gone', () => workers.deleteGone());
     scheduler.every(30, 'Update the health of the adapters', () => adapterHealth.update());
     scheduler.every(60, 'Return the stuck jobs to the queue', async () => {

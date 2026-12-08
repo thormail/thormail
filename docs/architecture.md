@@ -35,7 +35,7 @@ Workers never call the backend. They need the same database and encryption key, 
 4. Each worker polls `email_queue` every second when idle. It claims a batch with `FOR UPDATE SKIP LOCKED`, so two workers do not claim the same job at the same time. The jobs for recipients that entered the suppression list while they waited end as `suppressed`. Until then the dashboard shows them as waiting.
 5. The worker sends up to `CONCURRENCY` messages at the same time (default: 5). When one ends, the next one starts. It fills in the template variables and calls the adapter, with a limit of 30 seconds.
 6. The worker saves the result. A temporary error moves on to the next adapter and, when none is left, schedules a retry. A permanent error ends the job.
-7. If the provider sends webhooks, the backend updates the job to `delivered`, `opened`, `bounced` and so on.
+7. If the provider sends webhooks, the backend updates the job to `delivered`, `opened`, `bounced` and so on. A result that arrives before the worker saves the send waits in `early_provider_events`, and the master applies it seconds later.
 
 ### Choosing an adapter
 

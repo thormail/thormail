@@ -13,6 +13,10 @@ The changes of each version of ThorMail. The format follows [Keep a Changelog](h
 
 - A routing rule with a pattern (regex) reads the first 5,000 characters of the field. The other kinds of rules still read all of it.
 
+### Fixed
+
+- A result that the provider told before the worker saved the send was lost, so the message stayed as sent and never as delivered.
+
 ### Security
 
 - A request with a valid API key and a very long `to`, or a very long field that a rule with a pattern reads, could stop the API for minutes.

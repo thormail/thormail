@@ -97,6 +97,7 @@ When the message has `data`, `subject` and `body` arrive with the template varia
 - `idempotencyKey` is the same in every attempt of a job. It is unique only inside one ThorMail database. Pass it to the provider when it supports one.
 - `webhook` verifies the signature of the provider. The backend does not authenticate webhook calls. It passes the parsed body, and the original bytes in `rawBody` to check a signature made over them.
 - Webhooks arrive at `POST /api/v1/webhooks/<workspace id>/<adapter identifier>`.
+- A result can arrive before `sendMail` ends. It waits while the messages of that moment are being sent, and is applied when its own is saved as sent.
 - An adapter does not read local files, run commands or write secrets to the logs.
 - Each installed adapter can be configured up to 5 times in a workspace: `key`, `key_2` to `key_5`.
 
