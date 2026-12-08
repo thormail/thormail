@@ -17,6 +17,7 @@ Fixes are made for the last version only.
 - **`JWT_SECRET` and `ENCRYPTION_KEY` must be long random values**, such as the ones of `setup.sh`. The backend and the workers warn in their log when one looks easy to guess.
 - **The messages are saved without encryption** in PostgreSQL until the retention of the settings deletes them. Protect the disk and the backups.
 - **The webhook addresses are public.** Each adapter checks its own, so fill in its signing secret.
+- **Anybody with an API key chooses the `webhookUrl` that the workers call.** Only public addresses with HTTPS and a valid certificate are called, and redirects are not followed. The requests are signed with the API key of the workspace, so check the signature in your application. The address is saved without encryption, as the messages: do not write in it a secret that opens anything else.
 - **`DB_SSL=true` does not verify the certificate** of the database. Use a private network or a VPN.
 - **The review of an adapter covers its package, not its dependencies.** Each backend and worker installs them from the registry, so a later version of a dependency can arrive. Install adapters of authors you trust, and use your own registry if you need to freeze them.
 - **The values of a template are inserted as they are.** If a value comes from a person, such as a name in a form, escape its HTML in your application before you send it.

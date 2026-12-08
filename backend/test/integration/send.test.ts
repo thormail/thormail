@@ -63,6 +63,9 @@ test('wrong requests are rejected with the documented answers and nothing is sav
         [{ ...EMAIL, templateId: 'x' }, 404, undefined],
         [{ ...EMAIL, adapterId: 'test:none' }, 400, 'unknown_adapter'],
         [{ ...EMAIL, scheduledAt: 'tomorrow' }, 400, 'invalid_schedule'],
+        [{ ...EMAIL, webhookUrl: 'http://app.example.com' }, 400, 'invalid_webhook_url'],
+        [{ ...EMAIL, webhookUrl: 'https://10.0.0.1/a' }, 400, 'invalid_webhook_url'],
+        [{ ...EMAIL, webhookUrl: '' }, 400, 'invalid_webhook_url'],
         [{ ...EMAIL, body: 'a\u0000b' }, 400, 'invalid_content'],
         [{ ...EMAIL, body: 'x'.repeat(2 * 1024 * 1024) }, 413, 'payload_too_large']
     ];

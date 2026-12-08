@@ -6,11 +6,11 @@ title: Send messages
 status: active
 summary: "Send your first message from an application, and the options that you need later: batches, dates, retries and status."
 owner: ThorMail maintainers
-updated: 2026-12-07
+updated: 2026-12-08
 audience: developers
 applies_to: applications that send messages
-paths: backend/src/messages/**
-tags: api, http, batch, idempotency
+paths: backend/src/messages/**, worker/src/webhooks/**
+tags: api, http, batch, idempotency, webhooks
 ---
 
 # Send messages
@@ -79,6 +79,8 @@ curl "$THORMAIL_URL/v1/status/<id>" -H "X-Workspace-ID: $THORMAIL_WORKSPACE" -H 
 
 `success` means that the provider accepted the message. To know if it was delivered, opened or returned, add the webhook address of the adapter to your provider ([how](../adapters/connect-providers.md#4-receive-the-notices-of-the-provider)).
 
+To know it without asking, send the address of your application in [`webhookUrl`](#receive-the-changes-of-status).
+
 ### 4. Do not send twice
 
 If your application loses the answer, it does not know if the message was saved. Send an `X-Idempotency-Key` that is the same in each try, such as `order-1042-shipped`:
@@ -122,6 +124,48 @@ Send `templateId` in place of `body`. See [Write templates](write-templates.md).
 ### Choose the adapter
 
 By default ThorMail chooses it, and uses another one when it fails. With `adapterId`, such as `thormail:smtp`, the message goes **only** to that adapter, so there is no other one if it fails. The identifier is in the configuration of the adapter. For fixed conditions, use [routing rules](../adapters/connect-providers.md#5-decide-which-messages-go-with-each-one).
+
+### Receive the changes of status
+
+Add `webhookUrl` to the message, or to the whole batch, with an address of your application:
+
+```json
+{ "to": "ana@example.com", "subject": "Your order", "body": "<p>Hello</p>", "webhookUrl": "https://app.example.com/thormail" }
+```
+
+There is nothing to configure before. Each time that the message has a new result, ThorMail sends a list of events there, with the ID of each message and what happened: `sent`, `failed`, `delivered`, `opened` and [others](../../contracts/api/send.md#the-status-webhook). What happens after `sent` depends on the notices of your provider.
+
+Check the signature with your API key, so nobody else can send you events. In Node.js:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+/** @param body The bytes of the request, before reading them as JSON. */
+export function isFromThorMail(body, signature, apiKey) {
+    const [, time, given] = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(signature ?? '') ?? [];
+    // An old request can be a copy that somebody kept.
+    if (!time || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false;
+    const expected = createHmac('sha256', apiKey).update(`${time}.`).update(body).digest();
+    return timingSafeEqual(expected, Buffer.from(given, 'hex'));
+}
+```
+
+With Express, the route needs the original bytes:
+
+```ts
+app.post('/thormail', express.raw({ type: 'application/json' }), async (request, response) => {
+    if (!isFromThorMail(request.body, request.get('X-ThorMail-Signature'), process.env.THORMAIL_KEY)) return response.sendStatus(401);
+    const { events } = JSON.parse(request.body);
+    await saveEvents(events); // With a unique eventId, so a repeated one is ignored.
+    response.sendStatus(200);
+});
+```
+
+- **Save the events, answer `200` and do the work later.** Any `2xx` in 5 seconds means that you have all the events of the request. With anything else they are sent again, for 24 hours.
+- **Use the `eventId` to ignore a repeated event**, and the `date` to know which one is newer.
+- **Use one address, and the `id` to know the message.** Up to 100 events travel together, but only to the same address.
+- The address must be public and have HTTPS. `localhost` and private networks are refused: to try it on your computer, use a tunnel.
+- When you create a new API key, change it also here: the next requests are signed with the new one.
 
 ### Send something that is not email
 

@@ -23,7 +23,7 @@ type SaveResult = { saved: true } | { saved: false; existingJobId: string };
 const SAVE = `
     WITH input AS (
         SELECT * FROM jsonb_to_recordset($1::jsonb) AS job(
-            "requestId" uuid, id uuid, "workspaceId" uuid, "adapterId" text, "scheduledAt" timestamptz, "isPrivate" boolean, payload jsonb
+            "requestId" uuid, id uuid, "workspaceId" uuid, "adapterId" text, "scheduledAt" timestamptz, "isPrivate" boolean, "webhookUrl" text, payload jsonb
         )
     ),
     requested_keys AS (
@@ -44,8 +44,8 @@ const SAVE = `
         WHERE current_keys.job_id <> requested_keys."requestId"
     ),
     saved_jobs AS (
-        INSERT INTO email_queue (workspace_id, payload, status, provider_identifier, requested_adapter, scheduled_at, request_id, is_private)
-        SELECT "workspaceId", payload, 'pending', "adapterId", "adapterId", "scheduledAt", id, "isPrivate"
+        INSERT INTO email_queue (workspace_id, payload, status, provider_identifier, requested_adapter, scheduled_at, request_id, is_private, webhook_url)
+        SELECT "workspaceId", payload, 'pending', "adapterId", "adapterId", "scheduledAt", id, "isPrivate", "webhookUrl"
         FROM input
         WHERE NOT EXISTS (SELECT 1 FROM rejected WHERE rejected."requestId" = input."requestId")
         RETURNING id, workspace_id, payload, scheduled_at

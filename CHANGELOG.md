@@ -2,6 +2,13 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `webhookUrl` in `/v1/send` and `/v1/send-batch`: ThorMail tells your application each result of the message, signed with your API key, in groups and with retries for 24 hours ([how](docs/guides/api/send-messages.md#receive-the-changes-of-status)).
+- **See the content** of a message says whether it carried attachments, and which ones.
+
 ## [2.0.1] - 2026-12-08
 
 ### Added

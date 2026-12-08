@@ -131,6 +131,10 @@ export async function startMaintenance(): Promise<void> {
     });
     scheduler.every(60, 'Look for problems', () => monitor.run());
     scheduler.every(5 * 60, 'Recover the idle adapters', () => adapterHealth.recoverIdle());
+    scheduler.every(5 * 60, 'Delete the status events that nobody received', async () => {
+        const events = await cleaner.expireStatusEvents();
+        if (events > 0) logger.warn('Status events deleted: their applications did not receive them in a day', { events });
+    });
     scheduler.every(10 * 60, 'Start the monthly quotas', () => cleaner.resetQuotas());
     scheduler.every(60 * 60, 'End the messages that waited too long', async () => {
         const messages = await cleaner.expirePending();
