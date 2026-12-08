@@ -1,5 +1,5 @@
 # Build from the root of the repository: docker build -f docker/dashboard/Dockerfile .
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 
@@ -13,7 +13,7 @@ RUN npm ci
 COPY dashboard ./
 RUN npm run build
 
-FROM node:24-slim
+FROM node:26-slim
 
 ENV NODE_ENV=production
 
