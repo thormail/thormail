@@ -15,6 +15,7 @@ How to work in this repository. Details are in `docs/`.
 - `shared/`: code used by the backend, the worker and the dashboard. It has no dependencies.
 - `dashboard/`: React application. Its build is only static files, and `dashboard/server` serves them in the Docker image.
 - `docker/`: container files.
+- `website/`: the documentation website (VitePress). Its pages are the documents of the repository, not copies.
 
 `backend`, `worker` and `dashboard` are separate Node.js 24 projects with their own `package.json`. They need `shared/` next to them.
 

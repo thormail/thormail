@@ -43,6 +43,24 @@ services:
     environment:
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
 
+  # The documentation website: its pages are the documents of the repository, and a broken link fails the build.
+  website:
+    image: node:24-slim
+    working_dir: /repo/website
+    command:
+      - sh
+      - -ec
+      - |
+        tar -C /src --exclude=node_modules --exclude=.git --exclude=.preview --exclude=extensions -cf - . | tar -C /repo -xf -
+        rm -rf .vitepress/dist .vitepress/cache
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        npm run typecheck
+        npm run build
+    volumes:
+      - ..:/src:ro
+    environment:
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+
   backend:
     image: node:24-slim
     working_dir: /app
@@ -184,6 +202,47 @@ services:
       default:
         # The adapters call these names and find the invented providers of the tests.
         aliases: [api.resend.com, mandrillapp.com, api.onesignal.com, api.telegram.org, ses.test, rest.test]
+    depends_on:
+      app-backend:
+        condition: service_healthy
+      app-worker:
+        condition: service_started
+      app-dashboard:
+        condition: service_started
+      browser:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  # Makes the pictures of the guides of the dashboard again: e2e/screenshots/run.sh. Not part of run.sh.
+  screenshots:
+    image: node:24-slim
+    profiles: [screenshots]
+    # Docker would create a working folder for root, so the script makes its own.
+    working_dir: /tmp
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p /tmp/app/tests/e2e
+        cp /repository/tsconfig.base.json /tmp/app
+        cd /tmp/app/tests/e2e
+        cp -r /repository/tests/e2e/. .
+        rm -rf node_modules
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        node screenshots/guides.ts
+    environment:
+      DASHBOARD_URL: http://app-dashboard:3000
+      THORMAIL_URL: http://app-backend:4000
+      EMAIL: owner@example.com
+      PASSWORD: Only-for-the-tests-1
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+      HOME: /tmp
+    # The pictures belong to the person who runs it, not to root.
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ..:/repository:ro
+      - ../docs/images/guides:/output
     depends_on:
       app-backend:
         condition: service_healthy

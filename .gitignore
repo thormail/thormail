@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# The documentation website: what VitePress builds and keeps.
+/website/.vitepress/cache/
 *.log
 *.tgz
 

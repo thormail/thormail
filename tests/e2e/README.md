@@ -13,3 +13,7 @@ They use ThorMail as a person does: the Docker images of `docker/`, the public A
 | `performance.test.ts` | Thousands of messages are accepted and delivered, each one once, in a reasonable time |
 | `structure.test.ts` | The rules of the code that no other tool checks |
 | `documentation.test.ts` | The links work, and the example of the guide for adapters does what it says |
+
+## Pictures of the guides
+
+`screenshots/run.sh` makes the pictures of the [guides of the dashboard](../../docs/guides/dashboard) again, in `docs/images/guides`. It starts the same images with invented data, uses the dashboard in the browser, and draws numbered marks, frames and notes over the real buttons and fields (`screenshots/marks.ts`). Run it when a screen of a guide changes, and look at the pictures before the commit. It is not part of `../run.sh`.

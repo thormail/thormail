@@ -1,0 +1,28 @@
+{
+  "name": "thormail-website",
+  "version": "1.0.0",
+  "description": "The documentation of ThorMail as a website, made from the documents of the repository.",
+  "license": "MIT",
+  "author": "Jose Daniel Canchila (JODACAME)",
+  "homepage": "https://github.com/thormail/thormail#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thormail/thormail.git",
+    "directory": "website"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitepress": "1.6.4"
+  }
+}

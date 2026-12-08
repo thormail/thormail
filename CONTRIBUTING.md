@@ -52,6 +52,16 @@ tests/run.sh
 
 It checks the types and runs all the tests in Docker, with its own database. The last part uses the real images and the published adapters, against [invented providers](tests/e2e/README.md), so it needs no accounts. The adapters come from npm. It must pass before each pull request. While you work, use `npm test` and `npm run typecheck` in one project.
 
+## Documentation
+
+The documents of the repository are also [the website](https://thormail.github.io/thormail/), made with VitePress in [`website`](website): the README is its home page, and each document is a page, so there is only one copy of each. Once the repository is public, the workflow [`release/pages-workflow.yml`](release/pages-workflow.yml), copied to `.github/workflows/pages.yml`, publishes it after each change on `main`. To see it while you write:
+
+```bash
+cd website && npm ci && npm run dev
+```
+
+The test suite builds it, and a broken link fails. A link to something that is not a page, such as a folder or `LICENSE`, opens it on GitHub. When a screen of a [guide of the dashboard](docs/guides/dashboard/connect-a-provider.md) changes, make its pictures again with `tests/e2e/screenshots/run.sh`.
+
 ## What a change needs
 
 - **Tests.** A fix starts with a test that fails.
@@ -69,8 +79,9 @@ Use one pull request for each subject, and commit messages such as `fix: keep th
 The maintainers publish a version with a tag. Versions follow [semantic versioning](https://semver.org): a change that needs the users to do something is a new major version.
 
 1. The whole test suite passes, and so does `tests/upgrade/run.sh` when the change touches migrations or saved data.
-2. The update notes are in [the update guide](docs/guides/update-an-installation-of-an-older-version.md), if the version changes something for the users.
-3. `git tag v2.0.0 && git push origin v2.0.0`.
+2. The [changelog](CHANGELOG.md) has the version and its date.
+3. The update notes are in [the update guide](docs/guides/update-an-installation-of-an-older-version.md), if the version changes something for the users.
+4. `git tag v2.0.0 && git push origin v2.0.0`.
 
 The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, an access token of Docker Hub with read and write access to the repositories of `thormail`.
 

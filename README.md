@@ -7,8 +7,8 @@ Each provider is an adapter, and the adapter says what kind of message it sends.
 It runs on your own server: an open-source alternative to SendGrid and Mailgun. There are no plans, license keys or limits, and your messages only go to the providers that you choose.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img alt="The dashboard: the state of the system, the messages of today, the workers and the deliveries of the week" src="docs/images/dashboard-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/dashboard-dark.png">
+  <img alt="The dashboard: the state of the system, the messages of today, the workers and the deliveries of the week" src="./docs/images/dashboard-light.png">
 </picture>
 
 ## What it does
@@ -24,12 +24,12 @@ It runs on your own server: an open-source alternative to SendGrid and Mailgun. 
 
 <table>
   <tr>
-    <td><img alt="Sending queue: a tile for each status, the state of the adapters and how far the messages got" src="docs/images/queue.png"></td>
-    <td><img alt="Workers: their state, speed, load, CPU and memory, and the ones that need attention first" src="docs/images/workers.png"></td>
+    <td><img alt="Sending queue: a tile for each status, the state of the adapters and how far the messages got" src="./docs/images/queue.png"></td>
+    <td><img alt="Workers: their state, speed, load, CPU and memory, and the ones that need attention first" src="./docs/images/workers.png"></td>
   </tr>
   <tr>
-    <td><img alt="Repository: the adapters of the providers, ready to install" src="docs/images/repository.png"></td>
-    <td><img alt="Templates: global or of one workspace, with a preview of each one" src="docs/images/templates.png"></td>
+    <td><img alt="Repository: the adapters of the providers, ready to install" src="./docs/images/repository.png"></td>
+    <td><img alt="Templates: global or of one workspace, with a preview of each one" src="./docs/images/templates.png"></td>
   </tr>
 </table>
 
@@ -71,6 +71,7 @@ Do you run the paid beta, or another older version? Read [Update an installation
 | I want to... | Read |
 |---|---|
 | Install, configure, update or make a backup | [Run with Docker](docker/README.md) |
+| Use the dashboard, step by step with pictures | [Connect a provider](docs/guides/dashboard/connect-a-provider.md), [create a template](docs/guides/dashboard/create-a-template.md), [write a routing rule](docs/guides/dashboard/write-a-routing-rule.md), [add a person](docs/guides/dashboard/add-a-person.md), [turn on two-step verification](docs/guides/dashboard/turn-on-two-step-verification.md), [follow a message](docs/guides/dashboard/follow-a-message.md) |
 | Send from my application | [Send messages](docs/guides/api/send-messages.md) |
 | Write a message once and fill it in each time | [Write templates](docs/guides/api/write-templates.md) |
 | Use one or more providers | [Connect providers](docs/guides/adapters/connect-providers.md) |

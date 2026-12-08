@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2024", "dom"],
+    "moduleResolution": "bundler",
+    "module": "esnext"
+  },
+  "include": [".vitepress/**/*.ts"]
+}
