@@ -35,8 +35,8 @@ export function ContentDialog({ message: { id, subject }, onClose }: { message: 
             aside={<Segments label={t('message.view')} value={view} options={views.map(value => ({ value, text: t(`message.${value}`) }))} onChange={setChosen} />}>
             <Loaded content={content}>{data => (
                 <div className={styles.content}>
-                    <AttachmentList attachments={attachmentsOf(data)} />
                     <Content content={data} view={view} />
+                    <AttachmentList attachments={attachmentsOf(data)} />
                 </div>
             )}</Loaded>
         </Dialog>

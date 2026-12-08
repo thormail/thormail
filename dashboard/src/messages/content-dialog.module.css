@@ -1,2 +1,2 @@
-/* The attachments take what they need, and the content the rest of the height. */
-.content { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); min-height: 0; }
+/* The content takes the height, and the attachments below it what they need. */
+.content { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-4); min-height: 0; }
