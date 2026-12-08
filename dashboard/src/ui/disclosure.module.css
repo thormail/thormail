@@ -1,0 +1,6 @@
+.disclosure > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; font-weight: 600; cursor: pointer; list-style: none; }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary > span { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
+.disclosure > summary > svg { flex: none; color: var(--text-soft); transition: transform 150ms; }
+.disclosure[open] > summary > svg { transform: rotate(180deg); }
+.disclosure > div { padding-bottom: var(--space-4); }

@@ -1,0 +1,18 @@
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.field label, .switch label { font-weight: 500; }
+.field p, .switch p { color: var(--text-soft); font-size: var(--small); }
+.box { display: flex; min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-muted); }
+.box:focus-within { border-color: var(--brand-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.box input, .box textarea { flex: 1; min-width: 0; min-height: var(--control); padding: 0 var(--space-4); border: 0; outline: 0; background: none; font-size: 1rem; text-overflow: ellipsis; }
+.box ::placeholder { color: var(--text-soft); }
+/* The browser paints a field that it fills by itself: it keeps the colours and the round corners of the box. */
+.box input:autofill { border-radius: calc(var(--radius) - 1px); box-shadow: 0 0 0 100vmax var(--surface-muted) inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
+.box > button { display: grid; place-items: center; width: var(--control); border: 0; border-radius: var(--radius); background: none; color: var(--text-soft); }
+.box textarea { padding: var(--space-3) var(--space-4); font: var(--small)/1.5 ui-monospace, monospace; resize: vertical; }
+.box textarea[data-prose] { font: inherit; font-size: 1rem; }
+.box > svg { flex: none; align-self: center; width: 2.5rem; color: var(--text-soft); pointer-events: none; }
+.row { display: flex; justify-content: space-between; }
+.row output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.field input[type='range'] { width: 100%; height: 1.5rem; accent-color: var(--brand-strong); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.optional { margin-left: var(--space-2); padding: 0.0625rem var(--space-2); border-radius: 99rem; background: var(--surface-muted); color: var(--text-soft); font-size: 0.75rem; font-weight: 500; vertical-align: 0.0625rem; }

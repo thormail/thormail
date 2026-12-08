@@ -1,0 +1,2 @@
+.loading { height: 10rem; border-radius: var(--radius); background: var(--surface-muted); animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.5; } }

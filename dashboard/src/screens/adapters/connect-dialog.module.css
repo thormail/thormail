@@ -1,0 +1,14 @@
+.body { display: grid; gap: var(--space-4); }
+.list { display: grid; gap: var(--space-2); list-style: none; }
+.list button { display: flex; align-items: center; gap: var(--space-4); width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-large); background: var(--surface); text-align: left; transition: border-color 120ms, background-color 120ms; }
+.list button:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+.text { display: grid; flex: 1; min-width: 0; }
+.list strong { font-weight: 600; }
+.list small { color: var(--text-soft); font-size: var(--small); text-wrap: pretty; }
+.list button > svg { flex: none; color: var(--text-soft); }
+.none { color: var(--text-soft); }
+.more { display: inline-flex; align-items: center; gap: var(--space-2); margin-right: auto; color: var(--accent); font-weight: 600; text-decoration: none; }
+.more:hover { text-decoration: underline; }
+/* It stays at the top while the list moves. It covers the space of the dialog above it, so nothing shows through. */
+.search { --gap: var(--space-6); position: sticky; top: calc(-1 * var(--gap)); z-index: 1; margin-top: calc(-1 * var(--gap)); padding: var(--gap) 0 var(--space-2); background: var(--surface); }
+@media (max-width: 40rem) { .search { --gap: var(--space-4); } }

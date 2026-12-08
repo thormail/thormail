@@ -1,0 +1,15 @@
+.steps { padding: 0; list-style: none; }
+.steps li { position: relative; padding-left: 3rem; }
+.steps li:not(:last-child) { padding-bottom: var(--space-3); }
+.disc { position: absolute; top: 0.375rem; left: 0; }
+.row { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; }
+summary.row { cursor: pointer; }
+.row > svg { flex: none; color: var(--text-soft); }
+div.row > svg { visibility: hidden; }
+.steps [open] > .row > svg { transform: rotate(180deg); }
+.name { flex: 1; min-width: 0; }
+.name strong { display: block; font-weight: 600; }
+.name small, .row time, .row time, .steps dl { padding: 0 0 var(--space-3); overflow-wrap: anywhere; }
+.steps code { display: block; overflow: auto; max-height: 20rem; margin-bottom: var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: var(--surface-muted); font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The line goes from one circle to the next one. */
+.steps li:not(:last-child)::before { content: ''; position: absolute; top: 2.875rem; bottom: -0.125rem; left: calc(1.125rem - 1px); width: 2px; border-radius: 2px; background: var(--border); }

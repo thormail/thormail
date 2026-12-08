@@ -1,0 +1,14 @@
+.editor { min-height: 0; overflow: auto; background: var(--surface); }
+.editor:focus-within { box-shadow: inset 0 0 0 2px var(--accent-border); }
+/* Both have the same size and letters, so each letter is over its colour. */
+.page { display: grid; min-height: 100%; }
+.page > * { grid-area: 1 / 1; min-width: 0; margin: 0; padding: var(--space-4); border: 0; font: 0.8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.page textarea { width: 100%; overflow: hidden; outline: 0; background: none; caret-color: var(--text); color: transparent; resize: none; }
+.page textarea::selection { background: color-mix(in srgb, var(--info) 35%, transparent); color: transparent; }
+.page [data-kind='comment'] { color: var(--text-soft); }
+.page [data-kind='tag'] { color: var(--code-tag); }
+.page [data-kind='name'] { color: var(--code-name); }
+.page [data-kind='string'] { color: var(--good-text); }
+.page [data-kind='variable'] { border-radius: 0.25rem; background: var(--accent-soft); color: var(--accent); }
+/* A smaller letter makes the phone zoom in. */
+@media (max-width: 40rem) { .page > * { font-size: 1rem; } }

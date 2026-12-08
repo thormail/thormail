@@ -1,0 +1,77 @@
+# Contribute to ThorMail
+
+Thank you for helping. Bugs, ideas, documentation, translations and code are all welcome.
+
+## Before you write code
+
+- **A bug:** open an issue with the version, what you did, what you expected and what happened. Remove addresses, keys and the content of messages from the logs.
+- **An idea:** open an issue first and describe the problem that it solves. [Vision](docs/vision.md) says what ThorMail is and what it is not.
+- **A provider:** it does not go in this repository. [Write an adapter](docs/guides/adapters/write-an-adapter.md) and publish it in npm.
+- **A security problem:** follow [SECURITY.md](SECURITY.md).
+
+## Prepare your computer
+
+You need Node.js 24 and Docker. `backend`, `worker` and `dashboard` are separate projects, and each one needs `shared` next to it.
+
+1. Start a PostgreSQL 18 with `pg_partman`, only for development:
+
+   ```bash
+   docker build -t thormail-postgres docker/postgres
+   docker run -d --name thormail-dev-db -p 127.0.0.1:5432:5432 \
+     -e POSTGRES_USER=thormail -e POSTGRES_PASSWORD=thormail -e POSTGRES_DB=thormail_db thormail-postgres
+   ```
+
+2. Create `backend/.env` and `worker/.env`. The worker does not need the last three lines:
+
+   ```bash
+   DB_USER=thormail
+   DB_PASSWORD=thormail
+   ENCRYPTION_KEY=only-for-development
+   JWT_SECRET=only-for-development
+   EMAIL=admin@example.com
+   STARTUP_PASSWORD=only-for-development
+   ```
+
+3. Start each part in its own terminal, with the backend first because it creates the tables:
+
+   ```bash
+   cd backend && npm ci && npm run dev
+   cd worker && npm ci && npm run dev
+   cd dashboard && npm ci && npm run dev
+   ```
+
+4. Open <http://localhost:3000>.
+
+To send without a real provider, use the SMTP adapter with a local mailbox such as [Mailpit](https://mailpit.axllent.org).
+
+## Test
+
+```bash
+tests/run.sh
+```
+
+It checks the types and runs all the tests in Docker, with its own database. The last part uses the real images and the published adapters, against [invented providers](tests/e2e/README.md), so it needs no accounts. The adapters come from npm. It must pass before each pull request. While you work, use `npm test` and `npm run typecheck` in one project.
+
+## What a change needs
+
+- **Tests.** A fix starts with a test that fails.
+- **Nothing that users have breaks:** their adapters, credentials, API keys, webhook addresses and data. The API and the adapters have [contracts](docs/contracts).
+- **Strict TypeScript**, without `any`. Node.js runs the files directly, so use only syntax that can be erased: no `enum`, no `namespace` and no parameter properties.
+- **Few dependencies.** Explain why a new one is better than some lines of our own.
+- **A new migration** in place of a change in an old one ([how](backend/database/migrations/README.md)).
+- **The texts of the dashboard in English and Spanish**, in `dashboard/src/i18n`. The type check fails if one is missing.
+- **The documentation in the same pull request**, in simple English.
+
+Use one pull request for each subject, and commit messages such as `fix: keep the order of the rules`.
+
+## Release a version
+
+The maintainers publish a version with a tag. Versions follow [semantic versioning](https://semver.org): a change that needs the users to do something is a new major version.
+
+1. The whole test suite passes, and so does `tests/upgrade/run.sh` when the change touches migrations or saved data.
+2. The update notes are in [the update guide](docs/guides/update-an-installation-of-an-older-version.md), if the version changes something for the users.
+3. `git tag v2.0.0 && git push origin v2.0.0`.
+
+The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, an access token of Docker Hub with read and write access to the repositories of `thormail`.
+
+`latest` is moved by hand, only when the users of the older images have had time to read the update guide.

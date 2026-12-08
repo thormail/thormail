@@ -1,0 +1,11 @@
+/* It fills the card, so its scroll bar is at the edge. */
+.list { max-height: 25rem; margin: calc(-1 * var(--card-space)); overflow-y: auto; border-radius: 0 0 var(--radius-huge) var(--radius-huge); }
+.line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); width: 100%; padding: var(--space-3) var(--card-space); border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; }
+.list li:last-child .line { border-bottom: 0; }
+button.line:hover { background: var(--surface-muted); }
+.line:focus-visible { outline-offset: -2px; }
+.line > span { display: grid; color: var(--text-soft); font-size: var(--small); }
+.line > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line > span:last-child { flex: none; justify-items: end; }
+.line strong { overflow: hidden; text-overflow: ellipsis; color: var(--text); font-size: var(--normal); font-weight: 600; }
+.line b { white-space: nowrap; color: var(--text); font-weight: 500; }

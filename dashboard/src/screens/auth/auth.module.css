@@ -1,0 +1,9 @@
+.page { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; padding: var(--space-4); }
+.tools { display: flex; justify-content: space-between; }
+.card { place-self: center; width: min(100%, 26rem); border: 1px solid var(--border); border-radius: var(--radius-huge); background: var(--surface); box-shadow: var(--shadow); }
+.card header { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-6) var(--space-6); border-bottom: 1px solid var(--border); text-align: center; }
+.card header p { color: var(--text-soft); }
+.bolt { display: grid; place-items: center; width: 5rem; height: 5rem; margin-bottom: var(--space-2); border: 1px solid var(--border); border-radius: 50%; background: var(--page); color: var(--brand); }
+.form { display: grid; gap: var(--space-6); padding: var(--space-6); }
+.link { justify-self: end; padding: var(--space-1) 0; font-size: var(--small); font-weight: 500; text-decoration: none; }
+.link:hover { text-decoration: underline; }

@@ -1,0 +1,24 @@
+.screen { display: grid; gap: var(--space-4); }
+.tools { display: flex; align-items: center; gap: var(--space-4); }
+.tools > div:first-child { flex: 1; min-width: 0; }
+.create { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-4); border-radius: var(--radius); background: var(--brand); color: var(--on-brand); font-size: var(--normal); font-weight: 600; text-decoration: none; }
+.none { padding: var(--space-8); color: var(--text-soft); text-align: center; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-6); padding: 0; list-style: none; }
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-huge); background: var(--surface); box-shadow: var(--shadow); }
+.card:hover { border-color: var(--accent-border); }
+.card[data-active='false'] .picture { opacity: 0.45; }
+/* The message is drawn at its real size and then made smaller. */
+.picture { height: 12rem; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--paper); color: var(--on-paper); }
+.picture iframe { width: 200%; height: 200%; border: 0; transform: scale(0.5); transform-origin: 0 0; pointer-events: none; }
+.picture p { padding: var(--space-4); overflow-wrap: anywhere; white-space: pre-wrap; }
+.about { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-2); }
+.about a { color: var(--text); font-size: var(--large); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+/* The whole card opens the template. */
+.about a::after { position: absolute; inset: 0; border-radius: inherit; content: ''; }
+.about p { overflow: hidden; color: var(--text-soft); font-size: var(--small); text-overflow: ellipsis; white-space: nowrap; }
+.about > div { min-width: 0; }
+.about footer { display: flex; align-items: center; gap: var(--space-2); }
+.about footer small { margin-right: auto; color: var(--text-soft); }
+.about footer button { position: relative; z-index: 1; }
+@media (max-width: 40rem) { .tools { flex-wrap: wrap; } .tools > * { flex: 1 0 100%; } }
+.scope { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-soft); font-size: var(--small); }

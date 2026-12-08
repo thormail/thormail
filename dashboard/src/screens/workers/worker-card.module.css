@@ -1,0 +1,8 @@
+.problems { display: grid; gap: var(--space-2); list-style: none; }
+.problems li { display: flex; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: var(--warning-soft); color: var(--warning-text); font-size: var(--small); }
+.problems svg { flex: none; margin-top: 0.125rem; }
+.problems strong { display: block; }
+.main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.main p { padding: var(--space-3) var(--space-4); border-radius: var(--radius-large); background: var(--surface-muted); color: var(--text-soft); font-size: var(--small); }
+.main b { display: block; color: var(--text); font-size: 1.5rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.place { align-self: end; padding-top: var(--space-3); border-top: 1px solid var(--border); color: var(--text-soft); font-family: ui-monospace, monospace; font-size: 0.75rem; overflow-wrap: anywhere; }

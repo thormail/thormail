@@ -1,0 +1,114 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const API = process.env.THORMAIL_URL ?? 'http://app-backend:4000';
+const MAILBOX = process.env.MAILPIT_URL ?? 'http://mailpit:8025';
+export const OWNER = { email: 'owner@example.com', password: process.env.OWNER_PASSWORD ?? '' };
+
+export const SMTP = {
+    host: 'mailpit', port: '1025', secure: 'false', auth_user: 'user', auth_pass: 'password', fromEmail: 'shop@example.com', fromName: 'Shop'
+};
+
+interface Answer {
+    status: number;
+    // Any, because each test checks the answer that it expects.
+    json: any;
+}
+
+export async function call(method: string, path: string, { body, headers }: { body?: unknown; headers?: Record<string, string> } = {}): Promise<Answer> {
+    const response = await fetch(API + path, {
+        method,
+        headers: { 'content-type': 'application/json', ...headers },
+        signal: AbortSignal.timeout(120_000),
+        ...body !== undefined && { body: JSON.stringify(body) }
+    });
+    const text = await response.text();
+    try {
+        return { status: response.status, json: JSON.parse(text) };
+    } catch {
+        return { status: response.status, json: text };
+    }
+}
+
+export async function until<Result>(what: string, check: () => Promise<Result>, timeoutMs = 30_000): Promise<NonNullable<Result>> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+        const result = await check();
+        if (result) return result;
+        if (Date.now() > deadline) throw new Error(`It did not happen in time: ${what}`);
+        await sleep(200);
+    }
+}
+
+let session: Promise<string> | undefined;
+
+/** The session of the first user. All the tests of a file share it, because the login has a limit of attempts. */
+async function signIn(): Promise<string> {
+    const { status, json } = await call('POST', '/api/auth/login', { body: OWNER });
+    if (status !== 200) throw new Error(`The login answered ${status}: ${JSON.stringify(json)}`);
+    return json.token;
+}
+
+async function request(token: string, method: string, path: string, body?: unknown) {
+    const { status, json } = await call(method, path, { body, headers: { authorization: `Bearer ${token}` } });
+    if (status >= 400) throw new Error(`${method} ${path} answered ${status}: ${JSON.stringify(json)}`);
+    return json;
+}
+
+/** A new workspace, so the tests do not share adapters, rules or messages. */
+export async function createWorkspace(name: string) {
+    const first = await (session ??= signIn());
+    const { id } = await request(first, 'POST', '/api/workspace', { name });
+    const { token } = await request(first, 'POST', '/api/workspace/switch', { workspaceId: id });
+    const { api_key: apiKey } = await request(token, 'GET', `/api/workspace/${id}`);
+    const keys = { 'x-workspace-id': id as string, 'x-api-key': apiKey as string };
+    const status = async (jobId: string) => (await call('GET', `/v1/status/${jobId}`, { headers: keys })).json;
+
+    return {
+        id: id as string,
+        /** What the dashboard does. It throws if the answer is an error. */
+        manage: (method: string, path: string, body?: unknown) => request(token, method, path, body),
+        connect: (identifier: string, credentials: object, settings: object = {}) =>
+            request(token, 'POST', '/api/workspace/config', { identifier, credentials, priority: 1, ...settings }),
+        /** What an application does. */
+        send: (message: object, headers: Record<string, string> = {}) => call('POST', '/v1/send', { body: message, headers: { ...keys, ...headers } }),
+        sendBatch: (batch: object) => call('POST', '/v1/send-batch', { body: batch, headers: keys }),
+        status,
+        /** Waits until the message is not pending any more. */
+        result: (jobId: string) => until(`the end of the message ${jobId}`, async () => {
+            const job = await status(jobId);
+            return !['pending', 'processing'].includes(job.status) && job;
+        })
+    };
+}
+export type TestWorkspace = Awaited<ReturnType<typeof createWorkspace>>;
+
+/** Installs an adapter from npm, as the dashboard does. @returns Its identifier. */
+export async function install(packageName: string, version: string): Promise<string> {
+    const token = await (session ??= signIn());
+    const { analysis } = await request(token, 'POST', '/api/modules/analyze', { packageName, version });
+    await request(token, 'POST', '/api/modules/install-final', { packageName, tempPath: analysis.tempPath });
+    const { modules } = await request(token, 'GET', '/api/modules/installed');
+    return modules.find((adapter: { packageName: string }) => adapter.packageName === packageName).adapterKey;
+}
+
+export interface Mail {
+    ID: string;
+    Subject: string;
+    From: { Name: string; Address: string };
+    HTML: string;
+}
+
+/** What the mailbox has for an address. */
+export async function inbox(address: string): Promise<Mail[]> {
+    const search = await fetch(`${MAILBOX}/api/v1/search?query=${encodeURIComponent(`to:"${address}"`)}`);
+    const { messages } = await search.json() as { messages: { ID: string }[] };
+    return Promise.all(messages.map(async ({ ID }) => await (await fetch(`${MAILBOX}/api/v1/message/${ID}`)).json() as Mail));
+}
+
+/** How many messages arrived with this subject, without downloading them. */
+export async function countMail(subject: string): Promise<number> {
+    const response = await fetch(`${MAILBOX}/api/v1/search?limit=1&query=${encodeURIComponent(`subject:"${subject}"`)}`);
+    return (await response.json() as { messages_count: number }).messages_count;
+}
+
+export const firstMail = (address: string) => until(`a message for ${address}`, async () => (await inbox(address))[0]);

@@ -1,0 +1,5 @@
+span.disc { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: color-mix(in srgb, currentColor 16%, var(--surface)); }
+span.disc[data-large] { width: 3.5rem; height: 3.5rem; }
+.disc[data-active] { animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { to { box-shadow: 0 0 0 0.5rem color-mix(in srgb, currentColor 12%, transparent); } }
+span.disc[data-lit] { margin: var(--space-3); box-shadow: 0 0 0 0.5rem color-mix(in srgb, currentColor 9%, transparent), 0 0 0 1.125rem color-mix(in srgb, currentColor 4%, transparent); }

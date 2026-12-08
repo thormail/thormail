@@ -1,0 +1,10 @@
+.tile { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-huge); background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: border-color 120ms, background-color 120ms; }
+.tile:hover { border-color: var(--border-strong); }
+.tile[aria-pressed='true'] { border-color: currentColor; background: color-mix(in srgb, currentColor 8%, var(--surface)); }
+.tile i { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-large); background: color-mix(in srgb, currentColor 18%, var(--surface)); }
+.tile span { display: grid; min-width: 0; }
+.tile small { overflow: hidden; color: var(--text-soft); font-size: var(--small); text-overflow: ellipsis; white-space: nowrap; }
+.tile b { font-size: 1.375rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) { .tile { gap: var(--space-2); padding: var(--space-3); } }
+.tile b { color: var(--text); }
+.tile[data-empty] b { color: var(--text-soft); }

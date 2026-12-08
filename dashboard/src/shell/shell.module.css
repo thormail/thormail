@@ -1,0 +1,17 @@
+.shell { display: flex; min-height: 100dvh; }
+.content { flex: 1; min-width: 0; }
+.content main { width: min(100%, 84rem); margin: 0 auto; padding: var(--space-8); }
+.header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-2); height: var(--header); padding: 0 var(--space-8); border-bottom: 1px solid var(--border); background: var(--surface); }
+.header > p { flex: 1; margin-right: var(--space-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--large); font-weight: 600; }
+.header .open { display: none; }
+.cover { position: fixed; inset: 0; z-index: 2; background: var(--cover); }
+@media (max-width: 64rem) {
+    .content main { padding: var(--space-4); }
+    .header { gap: 0; padding: 0 var(--space-2); }
+    .header .open { display: inline-flex; }
+}
+@media (max-width: 40rem) {
+    .header > p { font-size: var(--small); line-height: 1.2; white-space: normal; }
+}
+/* A large monitor has room for more. */
+@media (min-width: 120rem) { .content main { width: min(100%, 100rem); } }

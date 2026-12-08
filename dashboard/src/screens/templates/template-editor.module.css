@@ -1,0 +1,22 @@
+.editor { display: flex; flex-direction: column; gap: var(--space-4); height: calc(100dvh - var(--header) - 2 * var(--space-8)); min-height: 32rem; }
+.bar { display: flex; align-items: center; gap: var(--space-4); }
+.bar a { display: grid; flex: none; place-items: center; width: var(--control); height: var(--control); border-radius: var(--radius); color: var(--text-soft); }
+.bar a:hover { background: var(--surface-muted); color: var(--text); }
+.bar h2 { flex: 1; min-width: 0; overflow: hidden; font-size: 1.25rem; text-overflow: ellipsis; white-space: nowrap; }
+.panes { display: grid; flex: 1; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; min-height: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-huge); background: var(--surface); box-shadow: var(--shadow); }
+.panes > * + * { border-left: 1px solid var(--border); }
+.details { display: grid; align-content: start; gap: var(--space-6); overflow: auto; padding: var(--space-6); }
+.preview { display: flex; flex-direction: column; min-height: 0; padding: var(--space-4); background: var(--surface-muted); }
+.preview > header { display: flex; align-items: center; padding-bottom: var(--space-3); }
+.preview > header p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview > header button[aria-pressed='true'] { color: var(--accent); }
+.preview > div { flex: 1; width: 100%; min-height: 0; margin: 0 auto; }
+.preview[data-phone='true'] > div { max-width: 24.375rem; }
+@media (max-width: 64rem) { .editor { height: calc(100dvh - var(--header) - 2 * var(--space-4)); } }
+@media (max-width: 48rem) {
+    .bar { flex-wrap: wrap; gap: var(--space-2); }
+    .bar > div { display: flex; order: 1; width: 100%; }
+    .bar > div button { flex: 1 0 auto; }
+    .editor:not([data-view='preview']) .preview { display: none; }
+}
+.scope { padding: var(--space-3) var(--space-4); border-radius: var(--radius-large); background: var(--surface-muted); color: var(--text-soft); font-size: var(--small); }

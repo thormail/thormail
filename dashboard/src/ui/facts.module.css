@@ -1,0 +1,8 @@
+.list dt, .wide dt { color: var(--text-soft); font-size: var(--small); }
+.list dd, .wide dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.list { display: grid; gap: var(--space-1); }
+.list > div { display: flex; justify-content: space-between; gap: var(--space-6); }
+.list dd { text-align: right; }
+.wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: var(--space-3); }
+.wide dd { font-size: var(--large); white-space: nowrap; }
+.wide > div { display: flex; flex-direction: column; justify-content: space-between; }

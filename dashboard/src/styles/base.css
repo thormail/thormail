@@ -1,0 +1,23 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+html { -webkit-text-size-adjust: 100%; }
+/* The page stays still behind a dialog, and the content does not move to the side when its scroll bar disappears. */
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
+body {
+    background: var(--page);
+    color: var(--text);
+    font: 400 var(--normal)/1.5 'Inter Variable', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { font-size: var(--title); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+h2 { font-size: var(--large); font-weight: 600; line-height: 1.3; }
+a { color: var(--accent); }
+ul { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.only-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

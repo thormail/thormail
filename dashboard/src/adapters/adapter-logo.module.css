@@ -1,0 +1,4 @@
+span.logo { position: relative; display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: 0.875rem; background: var(--color); box-shadow: inset 0 1px 0 var(--hero-border); color: var(--on-colour); font-size: 1.375rem; font-weight: 700; line-height: 1; }
+span.logo[data-large] { width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; font-size: 2rem; }
+.logo > span { position: absolute; right: -0.3125rem; bottom: -0.3125rem; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--surface); border-radius: 50%; background: var(--surface-muted); color: var(--text); }
+.logo[data-large] > span { width: 1.875rem; height: 1.875rem; }

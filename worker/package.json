@@ -1,0 +1,37 @@
+{
+  "name": "thormail-worker",
+  "version": "1.0.0",
+  "description": "Sends the queued ThorMail messages through the adapters",
+  "license": "MIT",
+  "author": "Jose Daniel Canchila (JODACAME)",
+  "homepage": "https://github.com/thormail/thormail#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thormail/thormail.git",
+    "directory": "worker"
+  },
+  "bugs": {
+    "url": "https://github.com/thormail/thormail/issues"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"../shared/test/**/*.test.ts\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@thormail/shared": "file:../shared",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}

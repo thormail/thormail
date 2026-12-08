@@ -1,0 +1,4 @@
+.search { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+.search:focus-within { border-color: var(--brand-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search svg { flex: none; color: var(--text-soft); }
+.search input { flex: 1; min-width: 0; min-height: var(--control); padding: 0; border: 0; outline: 0; background: none; font-size: 1rem; }

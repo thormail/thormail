@@ -1,0 +1,8 @@
+.notices { position: relative; }
+.notices > button { position: relative; }
+.notices b { position: absolute; top: 0.25rem; right: 0.125rem; display: grid; place-items: center; min-width: 1.125rem; height: 1.125rem; border-radius: 99rem; background: var(--bad); color: var(--on-colour); font-size: 0.6875rem; line-height: 1; }
+.notices ul { position: absolute; top: calc(100% + var(--space-2)); right: 0; width: 20rem; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-large); background: var(--surface); box-shadow: var(--shadow-large); list-style: none; }
+.notices a { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.notices a:hover { background: var(--surface-muted); }
+.notices a span { color: var(--text-soft); font-size: var(--small); }
+@media (max-width: 40rem) { .notices ul { position: fixed; inset: calc(var(--header) + var(--space-2)) var(--space-4) auto; width: auto; } }

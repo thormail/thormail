@@ -1,0 +1,44 @@
+{
+  "name": "thormail-backend",
+  "version": "1.0.0",
+  "description": "ThorMail API, scheduled tasks and migrations",
+  "license": "MIT",
+  "author": "Jose Daniel Canchila (JODACAME)",
+  "homepage": "https://github.com/thormail/thormail#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thormail/thormail.git",
+    "directory": "backend"
+  },
+  "bugs": {
+    "url": "https://github.com/thormail/thormail/issues"
+  },
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "test": "node --test \"test/unit/**/*.test.ts\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/**/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.1.0",
+    "@thormail/shared": "file:../shared",
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "pg": "^8.11.5",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "socket.io-client": "^4.8.3",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

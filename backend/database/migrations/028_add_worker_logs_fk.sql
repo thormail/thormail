@@ -1,0 +1,23 @@
+-- This migration is DISABLED
+-- Reason: email_queue is a partitioned table with composite PRIMARY KEY (id, created_at)
+-- Foreign keys can only reference columns with UNIQUE constraints
+-- Since 'id' alone is not unique, we cannot create a simple FK from worker_logs.queue_id
+--
+-- Alternative solution: Separate scheduled cleanup task for worker_logs (see scheduledTasks.js)
+--
+-- Original attempt (COMMENTED OUT):
+-- ALTER TABLE worker_logs 
+-- ADD CONSTRAINT fk_worker_logs_queue_id 
+-- FOREIGN KEY (queue_id) 
+-- REFERENCES email_queue(id) 
+-- ON DELETE CASCADE;
+--
+-- This would require:
+-- 1. Adding created_at to worker_logs
+-- 2. Creating composite FK (queue_id, created_at) -> (id, created_at)
+-- 3. Which is overly complex and not worth it for log cleanup
+--
+-- Instead, we use a separate scheduled task to clean orphaned worker_logs
+
+-- No-op migration to maintain migration sequence
+SELECT 1;

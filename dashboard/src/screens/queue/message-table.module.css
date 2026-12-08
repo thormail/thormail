@@ -1,0 +1,20 @@
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.table th { padding: var(--space-3) var(--space-4); color: var(--text-soft); font-size: var(--small); font-weight: 600; text-align: left; }
+.table th:first-child { width: 50%; }
+.table th:nth-child(2) { width: 16%; }
+.table tbody tr { border-top: 1px solid var(--border); cursor: pointer; }
+@media (hover: hover) { .table tbody tr:hover { background: var(--surface-muted); } }
+.table td { overflow: hidden; padding: var(--space-3) var(--space-4); text-overflow: ellipsis; white-space: nowrap; }
+.table :is(th, td):first-child { padding-left: var(--space-6); }
+.table td button, .recipient { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.table td button { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; }
+.table td:nth-child(2) time { display: block; }
+.recipient, .table time { color: var(--text-soft); font-size: var(--small); }
+@media (max-width: 40rem) {
+    /* Each message is two lines, without titles. */
+    .table thead { display: none; }
+    .table tbody tr { display: grid; grid-template-columns: 1fr auto; padding: var(--space-3) var(--space-4); }
+    .table td, .table td:first-child { padding: 0; }
+    .table td:first-child { grid-column: 1 / -1; margin-bottom: var(--space-1); }
+    .table td:nth-child(3) { display: none; }
+}

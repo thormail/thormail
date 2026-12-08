@@ -1,0 +1,7 @@
+.bars { display: flex; gap: 2px; }
+.bars > div { flex: 1; width: 0; min-width: 0; }
+.bar { display: flex; flex-direction: column-reverse; gap: 2px; height: 8rem; border-bottom: 1px solid var(--border); }
+.bar:hover { background: var(--surface-muted); }
+.bar span { flex: none; min-height: 3px; max-height: 100%; transition: height 400ms; }
+.bar span:last-child { border-radius: 4px 4px 0 0; }
+.bars small { display: flex; justify-content: center; height: 1.25rem; color: var(--text-soft); font-size: 0.75rem; white-space: nowrap; }

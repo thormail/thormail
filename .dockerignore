@@ -1,0 +1,12 @@
+*
+!backend
+!worker
+!shared
+!dashboard
+!tsconfig.base.json
+!docker/entrypoint.sh
+**/node_modules
+**/extensions
+**/.env
+**/dist
+**/test

@@ -1,0 +1,200 @@
+# Services for the test suite. Use ./run.sh. Nothing is published and nothing is kept.
+name: thormail-tests
+
+# The end-to-end tests use these secrets, which exist only while they run.
+x-app: &app
+  DB_HOST: postgres
+  DB_USER: thormail
+  DB_PASSWORD: thormail
+  DB_NAME: thormail
+  ENCRYPTION_KEY: only-for-the-tests
+  # The adapters trust the invented providers.
+  NODE_EXTRA_CA_CERTS: /certificates/cert.pem
+
+services:
+  postgres:
+    build: ../docker/postgres
+    environment:
+      POSTGRES_USER: thormail
+      POSTGRES_PASSWORD: thormail
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "thormail"]
+      interval: 1s
+      retries: 60
+
+  dashboard:
+    image: node:24-slim
+    working_dir: /repo/dashboard
+    command:
+      - sh
+      - -ec
+      - |
+        cp -r /src/. /repo
+        rm -rf node_modules dist
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        npm run typecheck
+        npm test
+        npm run build
+    volumes:
+      - ../dashboard:/src/dashboard:ro
+      - ../shared:/src/shared:ro
+      - ../tsconfig.base.json:/src/tsconfig.base.json:ro
+    environment:
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+
+  backend:
+    image: node:24-slim
+    working_dir: /app
+    # The code is copied, so the tests never write in the repository.
+    command:
+      - sh
+      - -ec
+      - |
+        cp -r /src/. /app
+        rm -rf node_modules extensions .env
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        npm run typecheck
+        npm test
+        npm run test:integration
+    volumes:
+      - ../backend:/src:ro
+      - ../shared:/shared:ro
+      - ../tsconfig.base.json:/tsconfig.base.json:ro
+    environment:
+      TEST_DB_HOST: postgres
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    image: node:24-slim
+    working_dir: /repo/worker
+    command:
+      - sh
+      - -ec
+      - |
+        cp -r /src/shared /src/worker /src/tsconfig.base.json /repo
+        rm -rf node_modules extensions .env
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        npm run typecheck
+        npm test
+        npm run test:integration
+    volumes:
+      - ../shared:/src/shared:ro
+      - ../worker:/src/worker:ro
+      - ../tsconfig.base.json:/src/tsconfig.base.json:ro
+      - ../backend/database/migrations:/migrations:ro
+    environment:
+      TEST_DB_HOST: postgres
+      TEST_MIGRATIONS_PATH: /migrations
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The images that the users run.
+  app-backend:
+    build:
+      context: ..
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      <<: *app
+      JWT_SECRET: only-for-the-tests
+      EMAIL: owner@example.com
+      STARTUP_PASSWORD: Only-for-the-tests-1
+    volumes:
+      - certificates:/certificates:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      certificates:
+        condition: service_completed_successfully
+
+  app-worker:
+    build:
+      context: ..
+      dockerfile: docker/worker/Dockerfile
+    environment:
+      <<: *app
+      CONCURRENCY: 25
+    volumes:
+      - certificates:/certificates:ro
+    depends_on:
+      app-backend:
+        condition: service_healthy
+
+  app-dashboard:
+    build:
+      context: ..
+      dockerfile: docker/dashboard/Dockerfile
+    environment:
+      PUBLIC_API_URL: http://app-backend:4000
+
+  # A browser for the tests of the dashboard. The tests drive it from the e2e container.
+  browser:
+    image: mcr.microsoft.com/playwright:v1.61.0-noble
+    init: true
+    command: npx -y playwright@1.61.0 run-server --port 3000 --host 0.0.0.0
+    environment:
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('net').connect(3000, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))\""]
+      interval: 2s
+      retries: 90
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: "20000"
+
+  # A new certificate for each run. Only the containers of the tests trust it.
+  certificates:
+    image: alpine/openssl:3.5.10
+    command: >-
+      req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=thormail-tests
+      -keyout /certificates/key.pem -out /certificates/cert.pem
+      -addext subjectAltName=DNS:api.resend.com,DNS:mandrillapp.com,DNS:api.onesignal.com,DNS:api.telegram.org,DNS:ses.test,DNS:rest.test
+    volumes:
+      - certificates:/certificates
+
+  e2e:
+    image: node:24-slim
+    working_dir: /app/tests/e2e
+    command:
+      - sh
+      - -ec
+      - |
+        cp /repository/tsconfig.base.json /app
+        cp -r /repository/tests/e2e/. .
+        rm -rf node_modules
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+        npm run typecheck
+        npm test
+    environment:
+      OWNER_PASSWORD: Only-for-the-tests-1
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    volumes:
+      - ..:/repository:ro
+      - certificates:/certificates:ro
+    networks:
+      default:
+        # The adapters call these names and find the invented providers of the tests.
+        aliases: [api.resend.com, mandrillapp.com, api.onesignal.com, api.telegram.org, ses.test, rest.test]
+    depends_on:
+      app-backend:
+        condition: service_healthy
+      app-worker:
+        condition: service_started
+      app-dashboard:
+        condition: service_started
+      browser:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+volumes:
+  certificates:

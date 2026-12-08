@@ -1,0 +1,15 @@
+name: Idea
+description: A problem that ThorMail could solve.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you want to do and why you cannot do it today. Read docs/vision.md first.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: A possible solution

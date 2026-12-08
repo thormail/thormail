@@ -1,0 +1,115 @@
+:root {
+    color-scheme: light;
+    --brand: #f5c518;
+    --brand-strong: #d4a80f;
+    --on-brand: #1a1503;
+    --brand-glow: rgb(234 179 8 / 28%);
+    --on-colour: #ffffff;
+    --accent: #7a5f07;
+    --accent-soft: rgb(234 179 8 / 14%);
+    --accent-border: rgb(166 130 9 / 35%);
+    --page: #fafafa;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --border: #e4e4e7;
+    --border-strong: #8e8e96;
+    --scrollbar: #c4c7cd;
+    --text: #18181b;
+    --text-soft: #52525b;
+    --good: #16a34a;
+    --info: #0891b2;
+    --warning: #d97706;
+    --bad: #dc2626;
+    --bad-strong: #cf2a2a;
+    --neutral: #8e8e96;
+    --good-text: #166534;
+    --warning-text: #92400e;
+    --bad-text: #b91c1c;
+    --code-tag: #1d4ed8;
+    --code-name: #0e7490;
+    --good-soft: rgb(22 163 74 / 12%);
+    --warning-soft: rgb(217 119 6 / 12%);
+    --bad-soft: rgb(220 38 38 / 9%);
+    /* A QR code is read best as black on white, in both themes. */
+    --qr-dark: #000000;
+    --qr-light: #ffffff;
+    /* The main block is dark in both themes. */
+    --hero: #181d27;
+    --on-hero: #ffffff;
+    --on-hero-soft: #d5d9df;
+    --hero-tile: rgb(255 255 255 / 10%);
+    --hero-border: rgb(255 255 255 / 20%);
+    --hero-button: rgb(255 255 255 / 20%);
+    --hero-shade: rgb(0 0 0 / 12%);
+    --hero-waiting: #9aa3b0;
+    --hero-good: #34d399;
+    --hero-info: #22d3ee;
+    /* A message is designed for white paper, also in the dark theme. */
+    --paper: #ffffff;
+    --on-paper: #18181b;
+    --network-database: #0e8fb0;
+    --amber: #f59e0b;
+    /* An adapter without its own picture has one of these, always the same for the same name. */
+    --logo-1: #3b5bdb;
+    --logo-2: #0b7285;
+    --logo-3: #a61e4d;
+    --logo-4: #9c4a12;
+    --logo-5: #087f5b;
+    --logo-6: #6741d9;
+    --logo-7: #495868;
+    --cover: rgb(3 5 9 / 74%);
+    --shadow: 0 1px 3px rgb(0 0 0 / 8%);
+    --shadow-large: 0 10px 30px rgb(0 0 0 / 28%);
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --radius: 0.5rem;
+    --radius-large: 0.75rem;
+    --radius-huge: 1rem;
+    --radius-full: 999px;
+    --tiny: 0.75rem;
+    --small: 0.8125rem;
+    --normal: 0.9375rem;
+    --large: 1.125rem;
+    --title: 1.75rem;
+    --control: 2.75rem;
+    --header: 4.5rem;
+}
+
+/* With a mouse and a large screen, people sit close and expect more on it. A phone keeps the large sizes. */
+@media (pointer: fine) and (min-width: 64rem) {
+    :root { --normal: 0.875rem; --large: 1.0625rem; --title: 1.5rem; --control: 2.25rem; --header: 3.5rem; }
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --accent: #ffe766;
+    --accent-soft: rgb(234 179 8 / 18%);
+    --accent-border: rgb(234 179 8 / 35%);
+    /* Night blue, close to charcoal. */
+    --page: #0a0f1a;
+    --surface: #111827;
+    --surface-muted: #1a2335;
+    --border: #243046;
+    --border-strong: #64718a;
+    --scrollbar: #33405a;
+    --text: #fafafa;
+    --text-soft: #b8bec8;
+    --good: #22c55e;
+    --info: #22d3ee;
+    --warning: #f59e0b;
+    --bad: #ef4444;
+    --neutral: #767e8b;
+    --good-text: #86efac;
+    --warning-text: #fcd34d;
+    --bad-text: #fca5a5;
+    --code-tag: #93c5fd;
+    --code-name: #67e8f9;
+    --good-soft: rgb(34 197 94 / 15%);
+    --warning-soft: rgb(245 158 11 / 15%);
+    --bad-soft: rgb(239 68 68 / 14%);
+    --shadow: 0 4px 12px rgb(0 0 0 / 40%);
+}

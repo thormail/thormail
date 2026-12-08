@@ -1,0 +1,19 @@
+/* It fills the card, so its scroll bar is at the edge. All the lines share the columns, as in a log. */
+.log { display: grid; grid-template-columns: auto auto minmax(0, max-content) minmax(0, 1fr) auto; max-height: 28rem; margin: calc(-1 * var(--card-space)); padding: var(--space-2) 0; overflow-y: auto; list-style: none; font-size: var(--small); }
+.log li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.log button { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--card-space); border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; }
+.log li:last-child button { border-bottom: 0; }
+.log button:hover:enabled { background: var(--surface-muted); }
+.log button:disabled { cursor: default; opacity: 1; }
+.log button:focus-visible { outline-offset: -2px; }
+.log time { color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.adapter { max-width: 12rem; overflow: hidden; color: var(--text-soft); text-overflow: ellipsis; white-space: nowrap; }
+.what { display: flex; gap: var(--space-2); min-width: 0; overflow: hidden; white-space: nowrap; }
+.what > span { overflow: hidden; text-overflow: ellipsis; }
+.error { color: var(--bad-text); }
+.log b { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-align: right; text-transform: uppercase; white-space: nowrap; }
+/* A new line comes in softly, so the eye sees it. */
+@media (prefers-reduced-motion: no-preference) { .log button { animation: enter 400ms ease-out; } }
+@keyframes enter { from { background: var(--accent-soft); } }
+/* On a phone the address matters more than the adapter. */
+@media (max-width: 40rem) { .log { grid-template-columns: auto auto 0 minmax(0, 1fr) auto; } .adapter { visibility: hidden; } }

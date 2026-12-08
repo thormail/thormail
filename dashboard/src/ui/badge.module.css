@@ -1,0 +1,4 @@
+.badge { padding: 0.15rem var(--space-3); border-radius: 99rem; background: var(--surface-muted); color: var(--text-soft); font-size: var(--small); font-weight: 600; white-space: nowrap; }
+.badge[data-tone='good'] { background: var(--good-soft); color: var(--good-text); }
+.badge[data-tone='warning'] { background: var(--warning-soft); color: var(--warning-text); }
+.badge[data-tone='bad'] { background: var(--bad-soft); color: var(--bad-text); }

@@ -1,0 +1,104 @@
+# ThorMail: PostgreSQL, backend, dashboard and workers, built from source.
+# Create the .env file first with ./setup.sh. See README.md.
+name: thormail
+
+# What the backend and the workers have in common.
+x-common: &common
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USER: ${DB_USER:-thormail}
+  DB_PASSWORD: ${DB_PASSWORD:?Run ./setup.sh first}
+  DB_NAME: ${DB_NAME:-thormail_db}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run ./setup.sh first}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DB_SSL: ${DB_SSL:-false}
+  DB_SSL_VERIFY: ${DB_SSL_VERIFY:-false}
+  NPM_REGISTRY: ${NPM_REGISTRY:-}
+
+services:
+  postgres:
+    build: ./postgres
+    restart: unless-stopped
+    command:
+      - postgres
+      - -cmax_connections=200
+      - -cshared_buffers=256MB
+      - -crandom_page_cost=1.1
+      - -cautovacuum_vacuum_scale_factor=0.02
+      - -cautovacuum_analyze_scale_factor=0.01
+    environment:
+      POSTGRES_USER: ${DB_USER:-thormail}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run ./setup.sh first}
+      POSTGRES_DB: ${DB_NAME:-thormail_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      <<: *common
+      JWT_SECRET: ${JWT_SECRET:?Run ./setup.sh first}
+      EMAIL: ${EMAIL:?Run ./setup.sh first}
+      STARTUP_PASSWORD: ${STARTUP_PASSWORD:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      DASHBOARD_URL: ${DASHBOARD_URL:-}
+      MAX_PAYLOAD_MB: ${MAX_PAYLOAD_MB:-2}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      IDEMPOTENCY_TTL: ${IDEMPOTENCY_TTL:-86400}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10000000}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    volumes:
+      - backend_extensions:/app/extensions
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The dashboard. Older versions called this service `frontend`: `docker compose up -d --remove-orphans` removes that
+  # container when you update, so it does not keep the port.
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/dashboard/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      # The browser calls this address, so it must be reachable from outside.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+    ports:
+      # FRONTEND_PORT is the name of the older versions.
+      - "${DASHBOARD_PORT:-${FRONTEND_PORT:-3000}}:3000"
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/worker/Dockerfile
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 40s
+    environment:
+      <<: *common
+      BATCH_SIZE: ${BATCH_SIZE:-100}
+      MAX_RETRIES: ${MAX_RETRIES:-5}
+      CONCURRENCY: ${CONCURRENCY:-5}
+      # Empty: each worker uses the name of its container, so several replicas have different names.
+      WORKER_NAME: ${WORKER_NAME:-}
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
+    depends_on:
+      # The backend is healthy only after the migrations.
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  backend_extensions:

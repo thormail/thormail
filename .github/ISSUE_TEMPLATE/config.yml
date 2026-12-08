@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A provider without adapter
+    url: https://github.com/thormail/thormail/blob/main/docs/guides/adapters/write-an-adapter.md
+    about: An adapter is an npm package of its own. The guide explains how to write and publish it.

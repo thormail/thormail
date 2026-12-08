@@ -1,0 +1,3 @@
+ALTER TABLE global_templates
+ADD COLUMN IF NOT EXISTS editor_type VARCHAR(20) DEFAULT 'CODE',
+ADD COLUMN IF NOT EXISTS design_json JSONB DEFAULT '{}'::jsonb;

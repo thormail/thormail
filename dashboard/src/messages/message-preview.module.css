@@ -1,0 +1,6 @@
+.preview { display: flex; flex-direction: column; gap: var(--space-3); min-height: 24rem; }
+/* The messages are designed for a white page. */
+.preview iframe { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper); }
+.images { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--text-soft); font-size: var(--small); }
+.images p { flex: 1 1 12rem; }
+.text { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; }

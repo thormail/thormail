@@ -1,0 +1,16 @@
+.chart { --names: 9rem; --values: 4rem; position: relative; display: flex; flex-direction: column; height: 100%; padding-bottom: var(--space-6); }
+/* The marks are behind the bars, and leave room at the end for the value of the longest one. */
+.grid { position: absolute; inset: 0 var(--values) var(--space-6) var(--names); }
+.grid i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border); }
+.grid small { position: absolute; top: calc(100% + var(--space-1)); left: 0; color: var(--text-soft); font-size: 0.75rem; font-style: normal; translate: -50%; }
+.chart dl { position: relative; display: grid; flex: 1; grid-template-columns: calc(var(--names) - var(--space-3)) minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); padding-right: var(--values); }
+.chart dt { color: var(--text-soft); font-size: var(--small); text-align: right; }
+.chart dd { display: flex; align-items: center; min-height: 1.75rem; }
+.chart dd span { flex: none; height: 1rem; border-radius: 0 4px 4px 0; transition: width 400ms; }
+.chart dd:not([data-empty]) span { min-width: 3px; }
+.chart b { padding-left: var(--space-2); font-size: var(--small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart [data-empty] b { color: var(--text-soft); font-weight: 400; }
+@media (max-width: 40rem) {
+    .chart { --names: 6.5rem; --values: 3rem; }
+    .grid i:nth-child(even) small { display: none; }
+}

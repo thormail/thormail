@@ -1,0 +1,34 @@
+/* The dark block at the top of a screen, with its state in words and its key numbers. */
+.hero { display: grid; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-huge); background: var(--hero); color: var(--on-hero); }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.text { color: var(--on-hero-soft); }
+.live { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--on-hero-soft); font-size: var(--small); }
+.live::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--on-hero-soft); }
+.live[data-connected='true']::before { background: var(--hero-good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hero-good) 25%, transparent); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.tile { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--hero-border); border-radius: var(--radius-large); background: var(--hero-tile); }
+.tile > span { display: flex; align-items: center; gap: var(--space-2); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.tile i { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--hero-button); }
+.tile [data-tone='good'] { background: color-mix(in srgb, var(--hero-good) 35%, transparent); }
+.tile [data-tone='info'] { background: color-mix(in srgb, var(--hero-info) 35%, transparent); }
+.tile [data-tone='warning'] { background: color-mix(in srgb, var(--amber) 35%, transparent); }
+.tile b { font-size: var(--title); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.meter { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--hero-border); border-radius: var(--radius-large); background: var(--hero-shade); font-size: var(--small); }
+.meter > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.meter strong { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.meter b { font-variant-numeric: tabular-nums; }
+.track { height: 0.5rem; overflow: hidden; border-radius: 99rem; background: var(--hero-tile); }
+.track span { display: block; height: 100%; border-radius: 99rem; background: var(--hero-good); transition: width 400ms; }
+.meter p { color: var(--on-hero-soft); }
+@media (max-width: 64rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+    .hero { padding: var(--space-4); }
+    .tiles { gap: var(--space-2); }
+    .tile { padding: var(--space-3); }
+}
+.hero h1 { display: flex; align-items: center; gap: var(--space-3); }
+.hero[data-alert] h1 svg { flex: none; color: var(--amber); }
+.hero[data-alert] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent); }
+/* The values stay on one line, also when a label takes two. */
+.tile { grid-template-rows: 1fr auto; }
+.meter p { text-wrap: pretty; }

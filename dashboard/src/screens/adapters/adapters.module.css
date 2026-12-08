@@ -1,0 +1,25 @@
+.adapters, .form { display: grid; gap: var(--space-6); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tools p { color: var(--text-soft); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto; }
+.step { display: grid; align-content: start; gap: var(--space-6); }
+.step[hidden] { display: none; }
+.step > button { justify-self: start; }
+.fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+.fields > * { grid-column: 1 / -1; }
+/* A number is short, so it goes at the side of the text before it: the server and its port. */
+.fields > :has(input[type='text'], input:not([type])):has(+ * input[type='number']), .fields > :has(input[type='number']) { grid-column: auto; }
+.fields h3 { font-size: var(--large); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-4); }
+.headers { display: grid; gap: var(--space-3); min-width: 0; padding: 0; border: 0; }
+.headers legend { padding: 0; font-weight: 500; }
+.headers p { color: var(--text-soft); font-size: var(--small); }
+.headers > div { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--space-2); }
+.headers > button { justify-self: start; }
+.first { margin-right: auto; }
+.answer { flex: 1 0 100%; }
+.answer:empty { display: none; }
+.answer small { display: block; margin-top: var(--space-1); overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
+.main { order: 1; }

@@ -1,0 +1,15 @@
+.tools { display: flex; align-items: center; gap: var(--space-4); }
+.tools button { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.5rem; padding: 0 var(--space-4); border: 1px solid var(--hero-border); border-radius: var(--radius); background: var(--hero-tile); color: inherit; font-size: var(--small); font-weight: 600; }
+.tools button:hover { background: var(--hero-button); }
+.progress { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--hero-border); border-radius: var(--radius); background: var(--hero-shade); font-size: var(--small); }
+.progress h2 { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.progress b { color: var(--hero-good); }
+.progress ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.progress li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.progress li::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color); }
+.progress [data-part='completed'] { --color: var(--hero-good); }
+.progress [data-part='processing'] { --color: var(--hero-info); }
+.progress [data-part='pending'] { --color: var(--hero-waiting); }
+.bar { display: flex; gap: 2px; height: 0.5rem; overflow: hidden; border-radius: 99rem; }
+.bar span { min-width: 4px; background: var(--color); transition: flex-grow 400ms; }
+.time { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius); background: var(--hero-tile); font-weight: 600; }

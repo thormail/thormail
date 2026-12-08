@@ -1,0 +1,28 @@
+.select { position: relative; display: inline-flex; min-width: 0; }
+.button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-width: 10rem; min-height: var(--control); padding: 0 var(--space-3) 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 500; text-align: left; cursor: pointer; transition: border-color 150ms, box-shadow 150ms; }
+.button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.button > svg { flex: none; color: var(--text-soft); transition: rotate 150ms; }
+.button[aria-expanded='true'] > svg { rotate: 180deg; }
+.button:hover:not(:disabled) { border-color: var(--text-soft); }
+.button:focus-visible, .button[aria-expanded='true'] { border-color: var(--brand-strong); outline: 0; box-shadow: 0 0 0 3px var(--accent-soft); }
+.button:disabled { cursor: default; opacity: 0.6; }
+/* Inside a field, its box has the border and the ring. */
+.select[data-in-field] { display: flex; flex: 1; }
+.select[data-in-field] .button { border: 0; background: none; box-shadow: none; font-weight: 400; font-size: 1rem; }
+
+.box { position: fixed; inset: 0 auto auto 0; display: none; overflow: auto; margin: 0; padding: var(--space-1); border: 1px solid var(--border-strong); border-radius: var(--radius-large); background: var(--surface); color: var(--text); box-shadow: var(--shadow-large); animation: appear 120ms ease-out; }
+.box:popover-open { display: grid; align-content: start; }
+.search { position: sticky; top: calc(-1 * var(--space-1)); z-index: 1; display: flex; align-items: center; gap: var(--space-2); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-1); padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--border); background: var(--surface); color: var(--text-soft); }
+.search input { flex: 1; min-width: 0; min-height: 2rem; border: 0; outline: 0; background: none; color: var(--text); font-size: var(--small); }
+.box ul { margin: 0; padding: 0; outline: 0; list-style: none; }
+.box li { display: flex; align-items: center; gap: var(--space-2); min-height: 2.125rem; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius); font-size: var(--normal); cursor: pointer; }
+.box li > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.box li[data-active] { background: var(--surface-muted); }
+.box li[aria-selected='true'] { font-weight: 600; }
+.box li[aria-selected='true'] small { font-weight: 400; }
+.box li > svg { flex: none; color: var(--brand-strong); }
+.box li > svg[data-hidden] { visibility: hidden; }
+.box li small { flex: none; color: var(--text-soft); font-size: var(--tiny); }
+.box .empty { color: var(--text-soft); cursor: default; }
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .box, .button, .button > svg { animation: none; transition: none; } }

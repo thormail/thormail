@@ -1,0 +1,29 @@
+.workspace { position: relative; }
+.workspace > button { display: flex; align-items: center; gap: var(--space-2); max-width: 15rem; min-height: var(--control); padding: 0 var(--space-3) 0 var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-large); background: var(--surface); font-size: var(--small); font-weight: 600; }
+.workspace > button:hover, .workspace > button[aria-expanded='true'] { background: var(--surface-muted); }
+.workspace > button span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace > button > svg { flex: none; color: var(--text-soft); transition: rotate 150ms; }
+.workspace > button[aria-expanded='true'] > svg { rotate: 180deg; }
+/* Only the list moves: the title, the filter and the last button are always there. */
+.menu { position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--space-1); width: 22rem; max-height: min(70dvh, 32rem); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-huge); background: var(--surface); box-shadow: var(--shadow-large); }
+.menu header { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-2) var(--space-3); }
+.menu header strong { font-size: var(--small); font-weight: 600; }
+.menu header small { color: var(--text-soft); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.menu form { padding-bottom: var(--space-1); }
+.menu ul { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding: 0; list-style: none; }
+/* The browser only draws what is visible, also with thousands of them. */
+.menu li { content-visibility: auto; contain-intrinsic-height: auto 3.25rem; }
+.menu button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 3.25rem; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-large); background: none; text-align: left; }
+.menu button:hover { background: var(--surface-muted); }
+.menu button[aria-current='true'] { background: var(--surface-muted); }
+.menu button > svg { flex: none; margin-left: auto; color: var(--accent); }
+.menu li span:not([aria-hidden]) { display: grid; flex: 1; min-width: 0; font-weight: 600; }
+.menu li span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu small { color: var(--text-soft); font-size: var(--small); font-weight: 400; }
+.menu p { padding: var(--space-2) var(--space-3); color: var(--text-soft); }
+.menu .create { flex: none; margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-large) var(--radius-large); color: var(--accent); font-weight: 600; }
+.menu .create i { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px dashed var(--accent-border); border-radius: var(--radius); }
+@media (max-width: 40rem) {
+    .workspace > button { max-width: 9rem; }
+    .menu { position: fixed; inset: calc(var(--header) + var(--space-2)) var(--space-4) auto; width: auto; }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@thormail/shared",
+  "version": "1.0.0",
+  "description": "Code shared by the parts of ThorMail",
+  "license": "MIT",
+  "author": "Jose Daniel Canchila (JODACAME)",
+  "homepage": "https://github.com/thormail/thormail#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thormail/thormail.git",
+    "directory": "shared"
+  },
+  "bugs": {
+    "url": "https://github.com/thormail/thormail/issues"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  }
+}

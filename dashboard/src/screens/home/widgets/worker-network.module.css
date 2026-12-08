@@ -1,0 +1,50 @@
+.network { display: block; width: 100%; max-height: 26rem; overflow: visible; }
+.network text { fill: var(--warning-text); font-size: 11.5px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 6px; }
+
+[data-speed='slow'] { --trip: 3.2s; }
+[data-speed='medium'] { --trip: 1.8s; }
+[data-speed='fast'] { --trip: 0.9s; }
+[data-state='idle'], [data-state='sending'] { --state: var(--good); }
+[data-state='failing'] { --state: var(--bad); }
+[data-state='late'] { --state: var(--warning); }
+
+.main { stroke: var(--brand-strong); stroke-width: 2; opacity: 0.7; }
+.route line { stroke: var(--state); opacity: 0.3; transition: opacity 400ms; }
+.route:is([data-state='sending'], [data-state='failing']) line { opacity: 0.65; }
+.route[data-state='late'] line { stroke-dasharray: 3 5; }
+.message { fill: var(--surface); stroke: var(--state); stroke-width: 1.2; opacity: 0; animation: travel var(--trip) linear infinite; }
+.incoming { --state: var(--brand-strong); }
+@keyframes travel {
+    0% { opacity: 0; transform: none; }
+    15% { opacity: 1; }
+    70% { opacity: 1; transform: translate(var(--x), var(--y)); }
+    100% { opacity: 0; transform: translate(var(--far-x), var(--far-y)); }
+}
+
+.halo { fill: var(--info); opacity: 0.14; }
+.halo[data-waiting='true'] { fill: var(--warning); opacity: 0.22; }
+.node { color: var(--icon); }
+.node[data-kind='database'] { --fill: var(--network-database); --ring: var(--info); --icon: var(--on-colour); }
+.node[data-kind='backend'] { --fill: var(--brand); --ring: var(--brand); --icon: var(--on-brand); }
+.node[data-kind='dashboard'] { --fill: var(--amber); --ring: var(--amber); --icon: var(--on-brand); }
+.node[data-kind='worker'] { --fill: var(--surface); --ring: var(--state); --icon: var(--state); }
+.disc { fill: var(--fill); }
+.node[data-kind='worker'] .disc { stroke: var(--state); stroke-width: 2; }
+.pulse { fill: none; stroke: var(--ring); stroke-width: 3; opacity: 0.3; animation: pulse 2.6s ease-out infinite; }
+@keyframes pulse {
+    from { opacity: 0.55; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.45); }
+}
+.node[data-state='late'] .pulse { animation: none; opacity: 0; }
+
+.node { cursor: pointer; outline: 0; }
+.target { fill: transparent; }
+.node:is(:hover, [aria-expanded='true']) .target { fill: var(--ring); opacity: 0.25; }
+.node:focus-visible .target { stroke: var(--text); stroke-width: 2; opacity: 1; }
+
+/* Without connection this is the last known state, so nothing moves. */
+.network[data-live='false'] { opacity: 0.55; }
+.network[data-live='false'] .main { stroke: var(--bad); stroke-dasharray: 4 5; }
+.network[data-live='false'] :is(.pulse, .message) { animation: none; opacity: 0; }
+
+.note { color: var(--text-soft); font-size: var(--small); text-align: center; }

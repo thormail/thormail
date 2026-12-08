@@ -1,0 +1,121 @@
+# An installation of the published old version, updated in place to this one. Use ./run.sh.
+# The database lives in a volume, as in a real installation, and everything is deleted at the end.
+name: thormail-upgrade
+
+x-database: &database
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_USER: thormail
+  DB_PASSWORD: thormail
+  DB_NAME: thormail
+  JWT_SECRET: only-for-the-upgrade-test
+  ENCRYPTION_KEY: only-for-the-upgrade-test
+
+services:
+  # The database of the old installation stays the same during the update.
+  postgres:
+    image: thormail/postgres-thormail:latest
+    environment:
+      POSTGRES_USER: thormail
+      POSTGRES_PASSWORD: thormail
+      POSTGRES_DB: thormail
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "thormail"]
+      interval: 1s
+      retries: 60
+
+  # The old version needs the Bloom filters of Dragonfly, as its public compose file had.
+  redis:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v1.34.2
+    profiles: [old]
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+
+  old-backend:
+    image: thormail/thormail-backend:latest
+    profiles: [old]
+    environment:
+      <<: *database
+      PORT: "4000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      EMAIL: owner@example.com
+      STARTUP_PASSWORD: Old-installation-1
+    volumes:
+      - backend-adapters:/app/extensions
+    depends_on: [postgres, redis]
+
+  old-worker:
+    image: thormail/thormail-worker:latest
+    profiles: [old]
+    environment:
+      <<: *database
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    volumes:
+      - worker-adapters:/app/extensions
+    depends_on: [postgres]
+
+  new-backend:
+    build:
+      context: ../..
+      dockerfile: docker/backend/Dockerfile
+    profiles: [new]
+    environment:
+      <<: *database
+      # The update ignores it: the user already exists.
+      STARTUP_PASSWORD: Not-used-by-the-update-1
+    volumes:
+      - backend-adapters:/app/extensions
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  new-worker:
+    build:
+      context: ../..
+      dockerfile: docker/worker/Dockerfile
+    profiles: [new]
+    environment:
+      <<: *database
+    volumes:
+      - worker-adapters:/app/extensions
+    depends_on:
+      new-backend:
+        condition: service_healthy
+
+  # Runs one step of tests/e2e/upgrade, against the old or the new backend.
+  steps:
+    image: node:24-slim
+    profiles: [steps]
+    working_dir: /app/tests/e2e
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        [ -d node_modules ] || { cp /repository/tsconfig.base.json /app; cp -r /repository/tests/e2e/. .; npm ci --ignore-scripts --no-audit --no-fund --loglevel=error; npx tsc; }
+        node "upgrade/$$0.ts"
+    environment:
+      MAILPIT_URL: http://mailpit:8025
+      OWNER_PASSWORD: Old-installation-1
+      STATE_FILE: /state/state.json
+      DATABASE_URL: postgres://thormail:thormail@postgres:5432/thormail
+      ENCRYPTION_KEY: only-for-the-upgrade-test
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    volumes:
+      - ../..:/repository:ro
+      - state:/state
+      - steps:/app
+
+volumes:
+  database:
+  backend-adapters:
+  worker-adapters:
+  state:
+  steps:

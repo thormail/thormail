@@ -1,0 +1,12 @@
+.panel { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4); border-radius: var(--radius-huge); background: var(--surface-muted); }
+.text { flex: 1; min-width: 0; }
+.text strong { font-size: 1.125rem; }
+.text p, .value { color: var(--text-soft); font-size: var(--small); }
+.value { flex: none; text-align: right; }
+.value b { display: block; color: var(--text); font-size: var(--title); font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.value b[data-text] { font-size: var(--normal); }
+@media (max-width: 40rem) {
+    .panel { gap: var(--space-3); padding: var(--space-4); }
+    .panel:has(.value button) { flex-wrap: wrap; }
+    .value:has(button), .value button { width: 100%; }
+}

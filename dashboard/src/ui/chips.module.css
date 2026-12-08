@@ -1,0 +1,4 @@
+.chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.chips button { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: 2.5rem; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: 99rem; background: var(--surface); font-weight: 600; }
+.chips button:hover { border-color: var(--border-strong); }
+.chips button[aria-pressed='true'] { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }

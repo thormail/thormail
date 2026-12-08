@@ -1,0 +1,4 @@
+.logo { display: inline-flex; align-items: center; gap: var(--space-3); font-size: 1.35rem; font-weight: 800; letter-spacing: 0.04em; }
+.logo svg { flex: none; color: var(--brand); filter: drop-shadow(0 0 8px var(--brand-glow)); }
+.logo b { font-weight: 800; color: var(--brand-strong); }
+:root[data-theme='dark'] .logo b { color: var(--brand); }
