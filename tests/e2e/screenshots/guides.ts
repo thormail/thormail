@@ -1,4 +1,5 @@
 import { chromium, type Locator, type Page } from 'playwright-core';
+import { SMTP_ADAPTER } from '../test/thormail.ts';
 import { capture, type Mark } from './marks.ts';
 
 /**
@@ -36,11 +37,11 @@ async function prepare(): Promise<void> {
     const call = <Answer>(method: string, path: string, body?: unknown) => request<Answer>(token, method, path, body);
 
     const smtpKey = async () => (await call<{ modules: { packageName: string; adapterKey: string }[] }>('GET', '/api/modules/installed'))
-        .modules.find(({ packageName }) => packageName === 'thormail-adapter-smtp')?.adapterKey;
+        .modules.find(({ packageName }) => packageName === SMTP_ADAPTER.name)?.adapterKey;
     let smtp = await smtpKey();
     if (!smtp) {
-        const { analysis } = await call<{ analysis: { tempPath: string } }>('POST', '/api/modules/analyze', { packageName: 'thormail-adapter-smtp', version: '1.0.6' });
-        await call('POST', '/api/modules/install-final', { packageName: 'thormail-adapter-smtp', tempPath: analysis.tempPath });
+        const { analysis } = await call<{ analysis: { tempPath: string } }>('POST', '/api/modules/analyze', { packageName: SMTP_ADAPTER.name, version: SMTP_ADAPTER.version });
+        await call('POST', '/api/modules/install-final', { packageName: SMTP_ADAPTER.name, tempPath: analysis.tempPath });
         smtp = await smtpKey();
         if (!smtp) throw new Error('The SMTP adapter is not installed after its installation');
     }

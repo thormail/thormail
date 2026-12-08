@@ -31,7 +31,7 @@ Run them inside the project folder, after installing its dependencies.
 
 - The backend and the worker need PostgreSQL 18. A new database also needs the `pg_partman` extension available, because the first migrations use it. The variables are in `backend/src/config/config.ts` and `worker/src/config.ts`.
 - The backend runs as master by default and runs the migrations. Extra instances need `MASTER=false`.
-- `tests/run.sh` runs the type check and all the tests of `dashboard`, `worker` and `backend` in Docker, and then the [end-to-end tests](tests/e2e/README.md) with the real images and the published adapters. The CI runs the same command. Say in your report what you ran and what you did not.
+- `tests/run.sh` runs the type check and all the tests of `dashboard`, `worker` and `backend` in Docker, and then the [end-to-end tests](tests/e2e/README.md) with the real images and the published SMTP adapter. The CI runs the same command. Say in your report what you ran and what you did not.
 - `tests/upgrade/run.sh` updates an installation of the published old version to this one and checks that nothing is lost. Run it when a change touches migrations or saved data ([how](tests/upgrade/README.md)).
 
 ## Hard rules

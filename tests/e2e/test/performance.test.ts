@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { countMail, createWorkspace, install, SMTP, type TestWorkspace, until } from './thormail.ts';
+import { countMail, createWorkspace, install, SMTP, SMTP_ADAPTER, type TestWorkspace, until } from './thormail.ts';
 
 /** The limits are far from the usual times. They find a change that makes it many times slower, also in a slow computer. */
 const MESSAGES = 3_000;
@@ -9,7 +9,7 @@ const MAX_DELIVERY_MS = 120_000;
 
 let workspace: TestWorkspace;
 before(async () => {
-    const smtp = await install('thormail-adapter-smtp', '1.0.6');
+    const smtp = await install(SMTP_ADAPTER.name, SMTP_ADAPTER.version);
     workspace = await createWorkspace('Performance');
     await workspace.connect(smtp, SMTP);
 });

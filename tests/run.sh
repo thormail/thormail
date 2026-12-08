@@ -12,5 +12,5 @@ docker compose run --rm dashboard || status=1
 docker compose run --rm website || status=1
 docker compose run --rm worker || status=1
 docker compose run --rm backend || status=1
-docker compose run --rm --use-aliases e2e || status=1
+docker compose run --rm e2e || status=1
 exit $status

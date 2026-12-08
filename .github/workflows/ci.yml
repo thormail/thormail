@@ -1,5 +1,5 @@
 # The whole test suite, as tests/run.sh runs it: types, unit and integration tests, the website, and the end-to-end
-# tests with the real images and the published adapters. It must pass before a pull request is merged.
+# tests with the real images and the published SMTP adapter. It must pass before a pull request is merged.
 name: CI
 
 on:

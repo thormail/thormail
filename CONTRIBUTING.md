@@ -50,7 +50,7 @@ To send without a real provider, use the SMTP adapter with a local mailbox such 
 tests/run.sh
 ```
 
-It checks the types and runs all the tests in Docker, with its own database. The last part uses the real images and the published adapters, against [invented providers](tests/e2e/README.md), so it needs no accounts. The adapters come from npm. It must pass before each pull request. While you work, use `npm test` and `npm run typecheck` in one project.
+It checks the types and runs all the tests in Docker, with its own database. The last part uses the real images and the published SMTP adapter, with a local mailbox, so it needs no accounts ([how](tests/e2e/README.md)). The other adapters are tested by their own repositories, against the published images: anybody can write one, so ThorMail guarantees the [contract of the adapters](docs/contracts/adapters/adapter.md) instead. It must pass before each pull request. While you work, use `npm test` and `npm run typecheck` in one project.
 
 ## Documentation
 

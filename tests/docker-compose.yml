@@ -8,8 +8,6 @@ x-app: &app
   DB_PASSWORD: thormail
   DB_NAME: thormail
   ENCRYPTION_KEY: only-for-the-tests
-  # The adapters trust the invented providers.
-  NODE_EXTRA_CA_CERTS: /certificates/cert.pem
 
 services:
   postgres:
@@ -122,13 +120,9 @@ services:
       JWT_SECRET: only-for-the-tests
       EMAIL: owner@example.com
       STARTUP_PASSWORD: Only-for-the-tests-1
-    volumes:
-      - certificates:/certificates:ro
     depends_on:
       postgres:
         condition: service_healthy
-      certificates:
-        condition: service_completed_successfully
 
   app-worker:
     build:
@@ -137,8 +131,6 @@ services:
     environment:
       <<: *app
       CONCURRENCY: 25
-    volumes:
-      - certificates:/certificates:ro
     depends_on:
       app-backend:
         condition: service_healthy
@@ -169,16 +161,6 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
       MP_MAX_MESSAGES: "20000"
 
-  # A new certificate for each run. Only the containers of the tests trust it.
-  certificates:
-    image: alpine/openssl:3.5.10
-    command: >-
-      req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=thormail-tests
-      -keyout /certificates/key.pem -out /certificates/cert.pem
-      -addext subjectAltName=DNS:api.resend.com,DNS:mandrillapp.com,DNS:api.onesignal.com,DNS:api.telegram.org,DNS:ses.test,DNS:rest.test
-    volumes:
-      - certificates:/certificates
-
   e2e:
     image: node:24-slim
     working_dir: /app/tests/e2e
@@ -197,11 +179,6 @@ services:
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
     volumes:
       - ..:/repository:ro
-      - certificates:/certificates:ro
-    networks:
-      default:
-        # The adapters call these names and find the invented providers of the tests.
-        aliases: [api.resend.com, mandrillapp.com, api.onesignal.com, api.telegram.org, ses.test, rest.test]
     depends_on:
       app-backend:
         condition: service_healthy
@@ -254,6 +231,3 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_healthy
-
-volumes:
-  certificates:
