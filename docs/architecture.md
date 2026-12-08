@@ -41,6 +41,7 @@ Workers never call the backend. They need the same database and encryption key, 
 
 - A message with `adapterId` goes only to that adapter.
 - A routing rule has one or more adapters with weights. One of the active ones is chosen at random by weight, and the message goes only to it. If none is active, the next rule is tried.
+- A rule with a pattern (regex) reads the first 5,000 characters of the field, so a long text cannot stop the backend. The other rules read all of it.
 - Any other message can use every active adapter of the workspace that matches its type, is not paused and has quota left.
 - Candidates are ordered by `priority × health / 100`. Adapters with the same value are shuffled. An adapter with health below 10 goes last.
 - Health goes from 0 to 100. Every finished minute moves it toward the success rate of the sends of that minute: fast when it is worse and slowly when it is better, and less when the minute had few sends, so one failure is not an outage. Bounces and complaints are about the address and do not count. An adapter without sends for 10 minutes gets 5 points every 5 minutes, and a role that can change connections can reset it to 100, which also ends its pause.

@@ -1,3 +1,4 @@
+import { withoutFinalSlashes } from '../address.ts';
 import type { Logger } from '../logger.ts';
 import { type AdapterPackage, AdapterPackages, LoadTimeoutError } from './packages.ts';
 import type { AdapterClass } from './types.ts';
@@ -137,7 +138,7 @@ export class AdapterRegistry {
         const { rows } = await this.#database.query("SELECT value FROM app_settings WHERE key = 'npm_registry'");
         const value = (rows as { value: unknown }[])[0]?.value;
         const address = typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol ?? '') ? value : this.#npmRegistry ?? DEFAULT_NPM_REGISTRY;
-        return address.replace(/\/+$/, '');
+        return withoutFinalSlashes(address);
     }
 
     /** The code is the same in every process, so it is disabled for all of them. */

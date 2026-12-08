@@ -1,3 +1,4 @@
+import { withoutFinalSlashes } from '@thormail/shared/address';
 import type { ChannelName, ChannelSettings } from '@thormail/shared/alert-settings';
 import { escapeHtml } from '../lib/html.ts';
 
@@ -46,7 +47,7 @@ const REQUESTS: { [Name in ChannelName]: (settings: ChannelSettings[Name], messa
         body: { content: `**${title}**\n\n${lines.join('\n')}`, username, allowed_mentions: { parse: [] } }
     }),
     ntfy: ({ server_url: server, topic, priority, tags }, message) => ({
-        url: `${required(server, 'server_url').replace(/\/+$/, '')}/${encodeURIComponent(required(topic, 'topic'))}`,
+        url: `${withoutFinalSlashes(required(server, 'server_url'))}/${encodeURIComponent(required(topic, 'topic'))}`,
         headers: { title: 'ThorMail Alert', priority, tags },
         body: toText(message)
     }),

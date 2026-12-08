@@ -2,7 +2,13 @@ import { isObject, type JsonObject } from '@thormail/shared/json';
 import { parseWebhookUrl } from '@thormail/shared/webhook-address';
 import { HttpError } from '../http/errors.ts';
 
-export const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+/** Not one regular expression: its time would grow with the square of the length, and `to` can be as long as the request. */
+export function isEmail(text: string): boolean {
+    const [name, domain, extra] = text.split('@', 3);
+    if (!name || !domain || extra !== undefined || /\s/.test(text)) return false;
+    return domain.slice(1, -1).includes('.');
+}
+
 /** PostgreSQL cannot save the null character or half of a surrogate pair. JSON.stringify writes both as an escape. */
 const CONTENT_NOT_STORABLE = /(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/;
 const MAX_YEAR = 9999;
