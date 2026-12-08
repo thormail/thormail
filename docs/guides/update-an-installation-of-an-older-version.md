@@ -83,6 +83,8 @@ The image `thormail/thormail-oia` is not updated any more. It ran the backend, t
 
 ## What changes
 
+What changes for an installation that you update, and for the applications that use it. Everything that version 2 brings is in the [changelog](../../CHANGELOG.md).
+
 ### Redis and PM2
 
 The backend is now one process, without PM2. `BACKEND_PROCESSES` is ignored. To use more processes, run more backend containers with `MASTER=false` behind a load balancer. Each one opens about 11 database connections.

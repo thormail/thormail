@@ -4,7 +4,7 @@ kit: 2
 domain: api
 title: Write templates
 status: active
-summary: Messages with gaps: variables, conditions and lists, and how to use a saved template from your application.
+summary: "Messages with gaps: variables, conditions and lists, and how to use a saved template from your application."
 owner: ThorMail maintainers
 updated: 2026-12-07
 audience: developers, people who write the messages

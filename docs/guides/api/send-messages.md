@@ -4,7 +4,7 @@ kit: 2
 domain: api
 title: Send messages
 status: active
-summary: Send your first message from an application, and the options that you need later: batches, dates, retries and status.
+summary: "Send your first message from an application, and the options that you need later: batches, dates, retries and status."
 owner: ThorMail maintainers
 updated: 2026-12-07
 audience: developers

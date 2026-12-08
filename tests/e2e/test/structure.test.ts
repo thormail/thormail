@@ -60,3 +60,17 @@ test('the colours of the dashboard come from its tokens and are flat', () => {
     const styles = readdirSync(join(ROOT, 'dashboard/src'), { recursive: true, encoding: 'utf8' }).filter(file => /\.(css|tsx)$/.test(file) && !file.endsWith('tokens.css')).map(file => join('dashboard/src', file));
     assert.deepEqual(styles.filter(file => /gradient|rgba?\(|hsla?\(|oklch\(|#[0-9a-f]{3,8}\b/i.test(read(file))), []);
 });
+
+test('the header of each document is valid YAML, so GitHub shows it as a table', () => {
+    const documents = readdirSync(ROOT, { recursive: true, encoding: 'utf8' })
+        .filter(file => file.endsWith('.md') && !file.includes('node_modules'));
+    // A plain value with ": " or a leading quote or bracket is not valid YAML; such a value needs quotes.
+    const wrong = documents.flatMap(file => {
+        const header = /^---\n([\s\S]*?)\n---/.exec(read(file))?.[1] ?? '';
+        return header.split('\n').filter(line => {
+            const value = /^[a-z_]+: (.*)$/.exec(line)?.[1] ?? '';
+            return !/^["']/.test(value) && (/: | #/.test(value) || /^[[{&*!|>%@`]/.test(value));
+        }).map(line => `${file}: ${line}`);
+    });
+    assert.deepEqual(wrong, []);
+});
