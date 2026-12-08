@@ -26,7 +26,7 @@
     "@fontsource-variable/inter": "^5.3.1",
     "@simplewebauthn/browser": "^14.0.0",
     "@thormail/shared": "file:../shared",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
