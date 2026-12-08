@@ -94,7 +94,7 @@ docker build -f docker/worker/Dockerfile -t thormail-worker .
 docker run -d --init --restart unless-stopped --stop-timeout 40 --env-file worker/.env thormail-worker
 ```
 
-`worker/.env.example` lists the variables. Give each one a `WORKER_NAME`, such as `mail-server-2`, so the **Workers** page says which one it is. The compose file does not publish the PostgreSQL port. If you open it, use a private network or a VPN.
+`worker/.env.example` lists the variables. Give each one a `WORKER_NAME`, such as `mail-server-2`, so the **Workers** page says which one it is. Docker sees a worker as healthy while its heartbeat reaches the database: it writes the file `ALIVE_FILE` every 5 seconds, and the health check of the image reads its time. The compose file does not publish the PostgreSQL port. If you open it, use a private network or a VPN.
 
 ## The dashboard in a static hosting
 

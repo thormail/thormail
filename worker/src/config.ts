@@ -20,6 +20,8 @@ interface WorkerConfig {
     extensionsFolder: string;
     /** Used when the dashboard has no registry configured. */
     npmRegistry: string | undefined;
+    /** Touched after each heartbeat that reached the database. The health check of the Docker image reads its time. */
+    aliveFile: string | undefined;
     logLevel: LogLevel;
 }
 
@@ -50,6 +52,7 @@ export function readConfig(environment: Record<string, string | undefined>, args
         maxAttempts: env.integer('MAX_RETRIES', 5, { min: 1 }),
         extensionsFolder: resolve(env.string('EXTENSIONS_PATH', 'extensions')),
         npmRegistry: env.optional('NPM_REGISTRY'),
+        aliveFile: env.optional('ALIVE_FILE'),
         logLevel: isLogLevel(logLevel) ? logLevel : 'info'
     };
     env.assertValid();

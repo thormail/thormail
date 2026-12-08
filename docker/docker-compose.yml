@@ -17,7 +17,11 @@ x-common: &common
 
 services:
   postgres:
-    build: ./postgres
+    build:
+      context: ./postgres
+      args:
+        # A database restored from the beta needs the version of pg_partman that it had.
+        PG_PARTMAN_VERSION: ${PG_PARTMAN_VERSION:-5.2.0}
     restart: unless-stopped
     command:
       - postgres

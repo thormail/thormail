@@ -34,6 +34,8 @@ assert.equal((await status(installation, partner.json.id)).provider_identifier, 
 assert.equal((await send(installation, { to: 'blocked@example.com', subject: 'Blocked', body: 'x' })).json.code, 'suppression_list');
 const alerts = await manage('GET', '/api/notifications/config');
 assert.deepEqual([alerts.channels.webhook.enabled, alerts.triggers.no_workers.enabled], [true, true]);
+// The days that the beta kept the messages were a setting of pg_partman, which the update moves to its own settings.
+assert.equal((await manage('GET', '/api/retention')).retention, 120);
 
 // The owner of the old version owns the installation, sees every workspace, and is in no list. The others keep what they could do.
 const login = await call('POST', '/api/auth/login', { body: OWNER });

@@ -40,11 +40,15 @@ The update makes a new installation of version 2 next to the beta, and moves int
    docker compose stop backend worker frontend
    ```
 
-2. **Copy the database of the beta** to a file:
+2. **Copy the database of the beta** to a file, and see the version of its `pg_partman`:
 
    ```bash
-   docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -Fc -h 127.0.0.1 -U "$POSTGRES_USER" "$POSTGRES_DB"' > ~/thormail-beta.dump
+   set -a; . ./.env; set +a
+   docker compose exec -T -e PGPASSWORD="$DB_PASSWORD" postgres pg_dump -Fc -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" > ~/thormail-beta.dump
+   docker compose exec -T -e PGPASSWORD="$DB_PASSWORD" postgres psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -Atc "SELECT extversion FROM pg_extension WHERE extname = 'pg_partman'"
    ```
+
+   The installer of the beta made `DB_USER` the superuser of its database. If `pg_dump` says `permission denied for table part_config`, your database was made in another way: use its superuser, often `postgres`, with its password.
 
 3. **Install version 2** in another folder, with the address of your server, as [Start](../../README.md#start) explains, but do not start it yet:
 
@@ -54,13 +58,22 @@ The update makes a new installation of version 2 next to the beta, and moves int
    ./setup.sh you@example.com your-server-or-domain
    ```
 
-4. In `~/thormail/docker/.env`, put **the `ENCRYPTION_KEY` of `/opt/thormail/.env`** in place of the new one. Without it, the saved accounts of your providers cannot be read. Change nothing else.
+4. **Change `~/thormail/docker/.env`** in these lines, and keep the rest:
+   - `ENCRYPTION_KEY`: the one of `/opt/thormail/.env`. Without it, the saved accounts of your providers cannot be read.
+   - Add `COMPOSE_PROJECT_NAME=thormail-2`. Docker Compose calls the beta `thormail` too, and with the same name version 2 would replace the containers of the beta, so you could not go back to it.
+   - Add `PG_PARTMAN_VERSION=` with the version of step 2, if it is not `5.2.0`. The copy has the settings of `pg_partman`, such as the days that messages are kept, and they only go into the same version.
+   - `PUBLIC_API_URL`: `setup.sh` writes `http://<host>:4000`. If your users open ThorMail with HTTPS, write the HTTPS address of the API, as `NUXT_PUBLIC_API_BASE` of the beta had it, and set `CORS_ORIGIN` to the address of the dashboard.
+
+   Your own network, ports or memory limits go in a `docker-compose.override.yml` next to `docker-compose.yml`. Docker Compose reads it by itself, and an update of ThorMail does not change it.
+
 5. **Restore the copy** in the new database, before the first start:
 
    ```bash
-   docker compose up -d --wait postgres
+   docker compose up -d --build --wait postgres
    docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --role="$POSTGRES_USER" -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/thormail-beta.dump
    ```
+
+   It must end without errors. An error about `partman` means that the version of `PG_PARTMAN_VERSION` is not the one of the beta: delete the new database with `docker compose down --volumes`, correct it, and do this step again.
 
 6. **Start version 2.** The first start converts the data of the beta by itself, and the workers send the messages that waited:
 
@@ -70,16 +83,16 @@ The update makes a new installation of version 2 next to the beta, and moves int
 
    It creates new indexes and prepares the partitions, and meanwhile no message is accepted or sent: with 3 million messages and 9 million lines of history (7 GB) it took about 40 seconds. It also downloads the installed adapters again, so the server needs access to the npm registry.
 
-7. **Check** that you can sign in with your user and password, and that your adapters, templates and messages are there. Then start your applications again: the API keys and the webhook addresses are the same.
-8. **Delete the beta** only then, with its data: `cd /opt/thormail && docker compose down --volumes`. To go back instead, stop version 2 and run `docker compose start` in `/opt/thormail`.
+7. **Check** that you can sign in with your user and password, that your adapters, templates and messages are there, and that **History** in **Settings > System** keeps the messages for as many days as the beta did. Then start your applications again: the API keys and the webhook addresses are the same.
+8. **Delete the beta** only then, with its data: `cd /opt/thormail && docker compose down --volumes`. To go back instead, run `docker compose stop` in `~/thormail/docker` and `docker compose start` in `/opt/thormail`.
 
 Workers on other servers: run the worker of version 2 there with the variables of the new `.env`, and stop the old ones. An older worker cannot read the credentials that version 2 converts.
 
-A test installs the beta, fills it, follows these steps and checks that the users, the API keys, the adapters, the messages, the templates, the rules, the alerts and the webhook addresses still work.
+A test installs the beta, fills it, follows these steps and checks that the users, the API keys, the adapters, the messages, the templates, the rules, the alerts, the days of history and the webhook addresses still work.
 
 ### The all-in-one image
 
-The image `thormail/thormail-oia` is not updated any more. It ran the backend, the worker and the dashboard in one container, with your own PostgreSQL. Follow the same steps, with your PostgreSQL in place of the one of the beta: copy it in step 2 with `pg_dump`, and restore it in step 5.
+The image `thormail/thormail-oia` is not updated any more. It ran the backend, the worker and the dashboard in one container, with your own PostgreSQL. Follow the same steps, with your PostgreSQL in place of the one of the beta: copy it in step 2 with `pg_dump` and a superuser, and restore it in step 5.
 
 ## What changes
 
