@@ -28,7 +28,7 @@ const MAX_SHUTDOWN_MS = 35_000;
 /** A message uses a connection for a few milliseconds and then waits for the provider, so many messages can share them. */
 const MAX_DELIVERY_CONNECTIONS = 10;
 /** Connections besides the ones used to send: heartbeat, history, adapters and status webhooks. */
-const EXTRA_CONNECTIONS = 4;
+const EXTRA_CONNECTIONS = 6;
 /** An application only has to say that it got the events. */
 const STATUS_WEBHOOK_TIMEOUT_MS = 5_000;
 

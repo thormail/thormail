@@ -102,7 +102,7 @@ ThorMail sends `POST` to the `webhookUrl` of the messages, with `Content-Type: a
 - A repeated `X-Idempotency-Key` in the same workspace answers `409` with the first job ID for `IDEMPOTENCY_TTL` seconds (default: 24 hours). In a batch the key belongs to the whole request, and the answer has the first job ID. Simultaneous requests with one key save only one.
 - `webhookUrl` is an `https` address of the public internet, of up to 2,048 characters and without user or password. In a batch, a message with `null` has none. With a repeated idempotency key, the address of the first request stays.
 - The status webhook was received when it answers `2xx` in 5 seconds. The body of the answer is not read, and a redirect is a failure.
-- If it was not received, it is sent again after 30 seconds, 1 minute, 5 minutes and then every 15 minutes. After 24 hours an event is deleted, and the history of the message says it.
+- If it was not received, the address waits 30 seconds, 1 minute, 5 minutes and then 15 minutes each time, until it receives something. The other events of that workspace for the same address wait with it. After 24 hours an event is deleted, and the history of the message says it.
 - Each event is saved with the change of status. It is sent at least once, so it can arrive twice, and the order is not guaranteed.
 - There is an event when the status changes to a new result, not for each notice of the provider: the second time that a message is opened has none. If the provider tells the opening before the delivery, there is no `delivered`.
 - A user can send a message again from the dashboard, so after `failed`, `bounced`, `rejected` or `discarded` the same `id` can have other events.

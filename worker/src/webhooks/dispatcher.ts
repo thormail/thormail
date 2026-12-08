@@ -5,6 +5,8 @@ import type { Delivery, StatusEventStore } from './status-events.ts';
 
 const IDLE_DELAY_MS = 1_000;
 const ERROR_DELAY_MS = 10_000;
+/** With very many addresses that are down, looking for work is slow. It then uses at most this part of the time of one connection. */
+const MAX_SEARCH_SHARE = 0.1;
 const MAX_REQUESTS = 5;
 /** So the slow applications of one workspace never use all of them. */
 const MAX_REQUESTS_PER_WORKSPACE = 2;
@@ -31,10 +33,13 @@ export class StatusDispatcher {
         while (!this.#stopping.signal.aborted) {
             try {
                 if (sending.size >= MAX_REQUESTS) await Promise.race(sending.keys());
+                const startedAt = performance.now();
                 const delivery = await this.#store.claim(busyWorkspaces([...sending.values()]));
+                const searchMs = performance.now() - startedAt;
                 if (!delivery) {
                     // The end of a request frees its destination, which can have more events.
-                    await Promise.race([this.#pause(IDLE_DELAY_MS), ...sending.keys()]);
+                    if (searchMs < IDLE_DELAY_MS * MAX_SEARCH_SHARE) await Promise.race([this.#pause(IDLE_DELAY_MS), ...sending.keys()]);
+                    else await this.#pause(searchMs / MAX_SEARCH_SHARE);
                     continue;
                 }
                 const task = this.#send(delivery).finally(() => sending.delete(task));
@@ -55,7 +60,7 @@ export class StatusDispatcher {
     async #send(delivery: Delivery): Promise<void> {
         const { workspaceId, url, apiKey, events } = delivery;
         // The address can have a secret of the application, so the log only has its name.
-        const details = { workspaceId, host: new URL(url).host, events: events.length };
+        const details = { workspaceId, host: URL.parse(url)?.host, events: events.length };
         try {
             const body = JSON.stringify({ workspaceId, events });
             const problem = await this.#post(url, { body, headers: { 'x-thormail-signature': signBody(body, apiKey) } }).then(

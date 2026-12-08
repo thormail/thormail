@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { createLogger } from '@thormail/shared/logger';
+import { Partitions } from '../../src/database/partitions.ts';
 import { Cleaner } from '../../src/maintenance/cleaner.ts';
 import { startBackend } from './helpers.ts';
 
@@ -93,6 +95,25 @@ test('a change that is undone leaves no event, and two workspaces with one addre
     await change(json.id, 'completed');
     const { rows } = await backend.db.query('SELECT COUNT(DISTINCT destination)::int AS count FROM status_events WHERE request_id = ANY($1)', [[id, json.id]]);
     assert.equal(rows[0].count, 2);
+});
+
+test('the events are also saved in the partitions that the maintenance creates with rows inside, and after a message moves to another day', async () => {
+    const DAY_MS = 86_400_000;
+    const partitions = new Partitions({ pool: backend.db, logger: createLogger({ service: 'test', level: 'error' }) });
+    const partitionOf = async (id: string) => (await backend.db.query<{ name: string }>('SELECT tableoid::regclass::text AS name FROM email_queue WHERE request_id = $1', [id])).rows[0]!.name;
+    const later = new Date(Date.now() + 20 * DAY_MS);
+    const id = await send({ scheduledAt: later.toISOString() });
+    assert.equal(await partitionOf(id), 'email_queue_default');
+    await partitions.maintain(new Date(later.getTime() - DAY_MS));
+    const created = await partitionOf(id);
+    assert.notEqual(created, 'email_queue_default');
+    await change(id, 'failed');
+    assert.deepEqual(await namesOf(id), ['failed']);
+
+    assert.equal((await backend.request('POST', `/api/queue/jobs/${await queueId(id)}/retry`, { token: owner })).status, 200);
+    assert.notEqual(await partitionOf(id), created);
+    await change(id, 'completed');
+    assert.deepEqual(await namesOf(id), ['failed', 'sent']);
 });
 
 test('an event that nobody received in a day leaves, and the history of the message says it without the address', async () => {

@@ -140,7 +140,7 @@ test('a slow or broken application does not delay the others, not even of the sa
 });
 
 test('several workers never call one destination at the same time, and each event is sent once', async () => {
-    for (let index = 0; index < 8; index++) await addEvents(130, { url: `https://d${index}.example.com/`, workspaceId: await env.createWorkspace() });
+    for (let index = 0; index < 8; index++) await addEvents(1_250, { url: `https://d${index}.example.com/`, workspaceId: await env.createWorkspace() });
     const open = new Set<string>();
     let collisions = 0;
     const answer = async ({ url }: Call) => {
@@ -154,7 +154,7 @@ test('several workers never call one destination at the same time, and each even
     await env.until(async () => await pending() === 0);
     const all = workers.flatMap(worker => worker.received());
     assert.equal(collisions, 0);
-    assert.deepEqual([all.length, new Set(all).size], [8 * 130, 8 * 130]);
+    assert.deepEqual([all.length, new Set(all).size], [10_000, 10_000]);
 });
 
 test('what arrives during a request is not lost, and the events of a worker that died are sent by another one', async () => {

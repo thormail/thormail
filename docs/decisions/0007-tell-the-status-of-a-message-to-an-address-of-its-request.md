@@ -31,6 +31,6 @@ An application could only know what happened with a message by asking for each o
 
 - An event can arrive twice, when the application got it but its answer was lost, and the order is not guaranteed. Each event has an ID and a date.
 - An application of a private network needs a public address to use it.
-- An event that the application always refuses makes the others of that destination wait up to 30 seconds, again and again, until it leaves.
+- An event that the application always refuses makes the others of that destination wait until it leaves: up to 30 seconds while there is traffic, because each success starts the waits again, and up to 15 minutes when it is the only one left. The new ones always go before it. Giving each event its own wait would avoid it, and was not worth a more complex queue.
 - An application that uses a different address for each message gets one request for each event, so the groups do not help it.
-- A message without `webhookUrl` pays only for a condition: changing its status in PostgreSQL was 1.4 % slower, less than the difference between two measurements. With one, 14 % slower. Finding work takes less than 1 ms, and 48 ms with 20,000 destinations that are all down.
+- A message without `webhookUrl` pays only for a condition: changing its status in PostgreSQL was 1.4 % slower, less than the difference between two measurements. With one, 14 % slower. Finding work takes less than 1 ms, and 48 ms with 20,000 destinations that are all down. With many more, a worker looks less often, so the search never uses more than a tenth of the time of one connection, and the events of everybody take longer.
