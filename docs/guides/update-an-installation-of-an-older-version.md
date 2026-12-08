@@ -18,6 +18,9 @@ tags: update, upgrade, migration
 
 You run the paid beta of ThorMail, with its images of Docker Hub. The update keeps your users, API keys, adapters and their credentials, webhook addresses, templates, rules and the messages that wait.
 
+> [!WARNING]
+> Since 8 December 2026, the tag `latest` of the images is version 2. The compose file of the beta pulls `latest` each time it starts, so a beta that starts again runs version 2 over its database, without the copy and the steps of this guide. Until you update, pin the beta in `/opt/thormail/docker-compose.yml`: `thormail/thormail-backend:beta`, `thormail/thormail-worker:beta` and `thormail/postgres-thormail:1.0.3`. `thormail/thormail-frontend` does not change.
+
 ## From the paid beta to the open source version
 
 ThorMail is now open source under the [MIT license](../../LICENSE), and everything is free. When you update:

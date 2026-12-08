@@ -1,5 +1,6 @@
 # Publishes the images of a version when a tag like v2.0.0 is pushed. Tests run before, in CI; this only builds and publishes.
-# Run it by hand to write the pages of Docker Hub again (docker/hub), without building anything.
+# Run it by hand to write the pages of Docker Hub again (docker/hub), without building anything, and, with a version, to
+# point latest to that published version.
 # Secrets of the repository: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, a personal access token of Docker Hub with "Read, Write, Delete"
 # access to the repositories of thormail. ghcr.io uses the token of GitHub itself.
 name: Release
@@ -8,6 +9,11 @@ on:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      latest:
+        description: 'A published version for latest, such as 2.0.0. Empty: latest does not change.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -44,8 +50,8 @@ jobs:
           images: |
             thormail/${{ matrix.repository }}
             ghcr.io/thormail/${{ matrix.repository }}
-          # No latest: the compose file of the paid beta pulls it, and version 2 needs the steps of the update guide.
-          flavor: latest=false
+          # latest goes to the newest version, never to an older one that gets a fix later.
+          flavor: latest=auto
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -60,6 +66,37 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
+
+  # Points latest to a version that is already published, in both registries, without building it again.
+  latest:
+    name: latest of ${{ matrix.repository }}
+    if: github.event_name == 'workflow_dispatch' && inputs.latest != ''
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        repository: [thormail-backend, thormail-worker, thormail-dashboard, postgres-thormail]
+    steps:
+      - name: The version is a published version
+        env:
+          VERSION: ${{ inputs.latest }}
+        run: echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "latest needs a version such as 2.0.0, not $VERSION" >&2; exit 1; }
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - env:
+          VERSION: ${{ inputs.latest }}
+          REPOSITORY: ${{ matrix.repository }}
+        run: |
+          for registry in docker.io ghcr.io; do
+            docker buildx imagetools create --tag "$registry/thormail/$REPOSITORY:latest" "$registry/thormail/$REPOSITORY:$VERSION"
+          done
 
   # The page of each image on Docker Hub: its short description and docker/hub/<repository>.md.
   page:

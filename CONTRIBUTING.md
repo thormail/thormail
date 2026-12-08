@@ -85,4 +85,4 @@ The maintainers publish a version with a tag. Versions follow [semantic versioni
 
 The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, a personal access token of Docker Hub with the permissions "Read, Write, Delete": the action that writes the pages of Docker Hub needs them.
 
-`latest` is not published: the compose file of the paid beta pulls it, and a new major version needs the steps of the update guide. Compose files and the docs use the major version, such as `:2`.
+`latest` goes to the newest version by itself. To point it to a version that is already published, run the workflow **Release** by hand with that version. Compose files and the docs use the major version, such as `:2`, because a new major version can need the steps of an update guide.
