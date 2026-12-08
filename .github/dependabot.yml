@@ -9,6 +9,12 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The types follow the version of Node.js that runs ThorMail (24).
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      # It must be the same version as the browser image in tests/docker-compose.yml, so both change together, by hand.
+      - dependency-name: playwright-core
   - package-ecosystem: github-actions
     directory: /
     schedule:

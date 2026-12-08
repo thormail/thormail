@@ -54,7 +54,7 @@ It checks the types and runs all the tests in Docker, with its own database. The
 
 ## Documentation
 
-The documents of the repository are also [the website](https://thormail.github.io/thormail/), made with VitePress in [`website`](website): the README is its home page, and each document is a page, so there is only one copy of each. The workflow `.github/workflows/pages.yml` publishes it after each change on `main`. To see it while you write:
+The documents of the repository are also [the website](https://thormail.github.io/thormail/), made with VitePress in [`website`](website): the README is its home page, and each document is a page, so there is only one copy of each. The workflow `.github/workflows/deploy-website.yml` publishes it after each change on `main`. To see it while you write:
 
 ```bash
 cd website && npm ci && npm run dev
