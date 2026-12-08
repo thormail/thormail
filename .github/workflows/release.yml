@@ -1,4 +1,5 @@
 # Publishes the images of a version when a tag like v2.0.0 is pushed. Tests run before, in CI; this only builds and publishes.
+# Run it by hand to write the pages of Docker Hub again (docker/hub), without building anything.
 # Secrets of the repository: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, a personal access token of Docker Hub with "Read, Write, Delete"
 # access to the repositories of thormail. ghcr.io uses the token of GitHub itself.
 name: Release
@@ -6,6 +7,7 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,6 +16,7 @@ permissions:
 jobs:
   image:
     name: ${{ matrix.repository }}
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -57,11 +60,29 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
+
+  # The page of each image on Docker Hub: its short description and docker/hub/<repository>.md.
+  page:
+    name: page of ${{ matrix.repository }}
+    needs: image
+    # After the images of a version, or alone when it runs by hand.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { repository: thormail-backend, summary: "ThorMail API: self-hosted messaging for any channel, with queue, failover, templates and webhooks." }
+          - { repository: thormail-worker, summary: "ThorMail worker: sends the messages of the queue through your providers, with failover." }
+          - { repository: thormail-dashboard, summary: "ThorMail dashboard: manage providers, templates, routing rules, the queue and your team." }
+          - { repository: postgres-thormail, summary: "PostgreSQL 18 for ThorMail, ready for its database migrations." }
+    steps:
+      - uses: actions/checkout@v7
       - uses: peter-evans/dockerhub-description@v5
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: thormail/${{ matrix.repository }}
+          short-description: ${{ matrix.summary }}
           readme-filepath: docker/hub/${{ matrix.repository }}.md
           enable-url-completion: true
 
