@@ -1,3 +1,4 @@
+import { withoutFinalSlashes } from '@thormail/shared/address';
 import { DEFAULT_NPM_REGISTRY } from '@thormail/shared/adapters/registry';
 import type { JsonObject } from '@thormail/shared/json';
 import { Router } from 'express';
@@ -18,7 +19,7 @@ function readAddress(body: JsonObject, name: string): string {
     const address = readText(body, name)?.trim();
     if (!address) return '';
     if (!/^https?:$/.test(URL.parse(address)?.protocol ?? '')) throw new HttpError(400, `"${name}" must be an http or https address`);
-    return address.replace(/\/+$/, '');
+    return withoutFinalSlashes(address);
 }
 
 /** How to read each setting. An empty value means the default one. */

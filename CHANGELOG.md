@@ -9,6 +9,14 @@ The changes of each version of ThorMail. The format follows [Keep a Changelog](h
 - `webhookUrl` in `/v1/send` and `/v1/send-batch`: ThorMail tells your application each result of the message, signed with your API key, in groups and with retries for 24 hours ([how](docs/guides/api/send-messages.md#receive-the-changes-of-status)).
 - **See the content** of a message says whether it carried attachments, and which ones.
 
+### Changed
+
+- A routing rule with a pattern (regex) reads the first 5,000 characters of the field. The other kinds of rules still read all of it.
+
+### Security
+
+- A request with a valid API key and a very long `to`, or a very long field that a rule with a pattern reads, could stop the API for minutes.
+
 ## [2.0.1] - 2026-12-08
 
 ### Added

@@ -1,7 +1,8 @@
 /**
  * JavaScript runs a regular expression without a time limit, so a pattern that can try a text in many ways stops the whole
- * process for minutes with one message. This allows the patterns that run in a time near the length of the text:
- * no repeated group has a repetition or alternatives inside, and there are no back-references.
+ * process for minutes with one message. This refuses the patterns whose time doubles with each character. The ones that stay
+ * can still be slow with a very long text, so who runs them also limits the text.
+ * Allowed: no repeated group has a repetition or alternatives inside, and there are no back-references.
  * @returns The reason when the pattern is not safe.
  */
 export function findPatternRisk(pattern: string): 'nested_repetition' | 'back_reference' | undefined {
