@@ -762,6 +762,7 @@ export const en = {
     'event.webhook_opened': 'Opened',
     'event.webhook_clicked': 'Link opened',
     'event.webhook_event': 'Notice of the provider',
+    'event.status_webhook_failed': 'Your application did not receive a status',
     'event.queued': 'In the queue',
     'event.scheduled': 'Scheduled',
     'event.received': 'A worker took it',

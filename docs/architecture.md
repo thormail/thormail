@@ -73,6 +73,7 @@ An adapter with a quota takes one unit in PostgreSQL before each send, so all th
 | Composition | `backend/src/composition.ts` | Creates the parts of the backend and connects them |
 | Migrations | `backend/database/migrations` | SQL files that the master backend runs in order at startup |
 | Worker: delivery | `worker/src/delivery` | Claiming jobs, choosing the adapter, sending, retries and job history |
+| Worker: status webhooks | `worker/src/webhooks` | Telling the applications the results of their messages ([decision 0007](decisions/0007-tell-the-status-of-a-message-to-an-address-of-its-request.md)) |
 | Worker: adapters | `worker/src/adapters` | Installing and loading the packages, workspace configurations, pauses and quotas |
 | Worker: node | `worker/src/node` | Identity and heartbeat of the worker, and the file that tells the health check of its image that it is alive |
 | Shared | `shared/src` | Encryption, database options and signals, templates, logger, configuration and adapter packages. The backend and the worker use it, and the dashboard uses its template engine and the format of the alerts and reports |
@@ -89,7 +90,7 @@ Exactly one backend instance must be the master. It is the default, so every oth
 | 10 seconds | Delete the workers without news for 30 seconds |
 | 30 seconds | Update the health of the adapters with the last finished minute |
 | 1 minute | Return to the queue the jobs that were in `processing` for more than 5 minutes, and look for the problems that have an alert |
-| 5 minutes | Raise the health of the adapters that are not used |
+| 5 minutes | Raise the health of the adapters that are not used, and delete the status events that nobody received in a day |
 | 10 minutes | Start the monthly quotas on their day |
 | 1 hour | Create and delete partitions, delete what expired, and end the messages that waited more than 3 days |
 
@@ -107,6 +108,8 @@ A task never runs twice at the same time. If it fails, the error is in the log a
 Everything is in PostgreSQL: users, workspaces, adapters, rules, templates, the queue, the logs, the idempotency keys and the counters of login attempts. `email_queue` and `worker_logs` have one partition for each day. The master creates them 7 days ahead and deletes the ones that are older than the retention of the settings (30 days at least), which frees their disk space at once. Messages for a later date wait in the default partition.
 
 The statistics come from daily counters that triggers of PostgreSQL keep up to date, not from counting jobs. The results of each hour (`hourly_results`, 2 days) are added by the workers, once a second and together with the history, so they cost nothing for each message. The reasons of the failures come from the last 1,000 failures of the day, which have their own index. So the main screen costs the same with a thousand messages and with millions.
+
+The results that an application asked to receive with `webhookUrl` wait in `status_events`, which a trigger fills in the transaction that changes the status. `status_destinations` has only the addresses that a worker is calling or that failed. Both are almost empty when the applications answer.
 
 Each backend keeps API keys, rules and templates in memory for up to a minute, and forgets them when a signal says that they changed.
 

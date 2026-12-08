@@ -34,6 +34,20 @@ test('every link of the documentation goes to something that exists', () => {
     assert.deepEqual(broken, []);
 });
 
+test('the example of the guide checks the signature that the workers make', async () => {
+    const blocks = [...read('docs/guides/api/send-messages.md').matchAll(/```js\n(.*?)```/gs)].map(([, code = '']) => code);
+    const code = blocks.find(block => block.includes('function isFromThorMail')) ?? '';
+    const file = join(await mkdtemp(join(tmpdir(), 'signature-')), 'example.mjs');
+    await writeFile(file, code);
+    const { isFromThorMail } = await import(file) as { isFromThorMail: (body: Buffer, signature: string | undefined, apiKey: string) => boolean };
+    const { signBody } = await import(join(ROOT, 'worker/src/webhooks/signature.ts')) as { signBody: (body: string, apiKey: string, now?: number) => string };
+    const body = '{"events":["ñ"]}';
+    const check = (signature: string | undefined, { content = body, key = 'key' } = {}) => isFromThorMail(Buffer.from(content), signature, key);
+    assert.equal(check(signBody(body, 'key')), true);
+    const wrong = [check(signBody(body, 'other')), check(signBody(body, 'key'), { content: `${body} ` }), check(signBody(body, 'key', Date.now() - 600_000)), check(undefined), check('t=1,v1=a')];
+    assert.deepEqual(wrong, [false, false, false, false, false]);
+});
+
 test('the example of the guide for adapters passes its own tests', async () => {
     const guide = read('docs/guides/adapters/write-an-adapter.md');
     const blocks = (language: string) => [...guide.matchAll(new RegExp(`\`\`\`${language}\\n(.*?)\`\`\``, 'gs'))].map(([, code = '']) => code);

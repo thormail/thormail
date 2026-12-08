@@ -1,4 +1,5 @@
 import { isObject, type JsonObject } from '@thormail/shared/json';
+import { parseWebhookUrl } from '@thormail/shared/webhook-address';
 import { HttpError } from '../http/errors.ts';
 
 export const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
@@ -15,13 +16,15 @@ export interface Message {
     templateId: unknown;
     adapterId: string | undefined;
     scheduledAt: Date;
+    /** Where the application wants to know its changes of status. It is not a part of the content. */
+    webhookUrl: string | undefined;
     /** `data` and any other field of the caller. They are saved with the message. */
     others: JsonObject;
 }
 
 export function parseMessage(input: unknown, now: Date): Message {
     if (!isObject(input)) throw new HttpError(400, 'A message must be a JSON object');
-    const { to, type: givenType, subject, body, templateId, adapterId, scheduledAt, data, ...rest } = input;
+    const { to, type: givenType, subject, body, templateId, adapterId, scheduledAt, webhookUrl, data, ...rest } = input;
     const type = givenType ?? 'EMAIL';
 
     if (!to) throw new HttpError(400, 'Missing "to" field');
@@ -41,8 +44,17 @@ export function parseMessage(input: unknown, now: Date): Message {
         templateId: templateId || undefined,
         adapterId: adapterId ? adapterId as string : undefined,
         scheduledAt: parseSchedule(scheduledAt, now),
+        webhookUrl: parseWebhook(webhookUrl),
         others: data ? { ...rest, data } : rest
     };
+}
+
+/** An empty text is a mistake of the caller, who would wait for notices that never come. */
+function parseWebhook(value: unknown): string | undefined {
+    if (value === undefined || value === null) return undefined;
+    const url = parseWebhookUrl(value);
+    if (!url) throw new HttpError(400, 'Invalid "webhookUrl" field: it must be a public HTTPS address', { code: 'invalid_webhook_url' });
+    return url;
 }
 
 /** A time that has passed means now. */

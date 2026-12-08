@@ -93,7 +93,7 @@ export class MessageService {
         requestId: string;
         checkSuppression: boolean;
     }): Promise<string> {
-        const { to, type, templateId, scheduledAt, others } = message;
+        const { to, type, templateId, scheduledAt, webhookUrl, others } = message;
         const [suppressed, template] = await Promise.all([
             checkSuppression && this.#suppression.has(String(to)),
             templateId === undefined ? undefined : this.#templates.find(workspaceId, templateId)
@@ -109,7 +109,7 @@ export class MessageService {
             throw new HttpError(400, `The adapter "${message.adapterId}" is not configured in this workspace`, { code: 'unknown_adapter' });
         }
         const adapterId = message.adapterId ?? await this.#router.route(workspaceId, { ...payload, headers });
-        return serialize({ requestId, id, workspaceId, adapterId, scheduledAt, isPrivate, payload });
+        return serialize({ requestId, id, workspaceId, adapterId, scheduledAt, isPrivate, webhookUrl, payload });
     }
 
     /** Rejects a repeated request before any other check, because its first answer was "accepted". */

@@ -762,6 +762,7 @@ export const es: Record<TextKey, string> = {
     'event.webhook_complained': 'Marcado como no deseado',
     'event.webhook_opened': 'Abierto',
     'event.webhook_clicked': 'Enlace abierto',
+    'event.status_webhook_failed': 'Tu aplicación no recibió un estado',
     'event.webhook_event': 'Aviso del proveedor',
     'event.queued': 'En la cola',
     'event.scheduled': 'Programado',

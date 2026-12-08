@@ -84,7 +84,8 @@ export default defineConfig({
                     ...guide('docs/decisions', [
                         ['Decision 1: TypeScript everywhere', '0001-use-typescript-everywhere'], ['Decision 2: only PostgreSQL', '0002-use-only-postgresql'],
                         ['Decision 3: the dashboard in React', '0003-write-the-dashboard-again-in-react'], ['Decision 4: workers in Node.js', '0004-keep-the-workers-in-node-js'],
-                        ['Decision 5: quantum-safe cryptography', '0005-use-cryptography-that-resists-quantum-computers'], ['Decision 6: owner and roles', '0006-one-owner-of-the-installation-and-roles-per-workspace']
+                        ['Decision 5: quantum-safe cryptography', '0005-use-cryptography-that-resists-quantum-computers'], ['Decision 6: owner and roles', '0006-one-owner-of-the-installation-and-roles-per-workspace'],
+                        ['Decision 7: the status webhook', '0007-tell-the-status-of-a-message-to-an-address-of-its-request']
                     ])
                 ]
             },

@@ -16,6 +16,9 @@ import { SuppressionFilter } from './delivery/suppression.ts';
 import { touch } from './node/alive-file.ts';
 import { Heartbeat } from './node/heartbeat.ts';
 import { resolveWorkerId } from './node/identity.ts';
+import { StatusDispatcher } from './webhooks/dispatcher.ts';
+import { postToPublic } from './webhooks/public-request.ts';
+import { StatusEventStore } from './webhooks/status-events.ts';
 import { Worker } from './worker.ts';
 
 const ADAPTER_SYNC_INTERVAL_MS = 5 * 60_000;
@@ -24,8 +27,10 @@ const QUOTA_SAVE_INTERVAL_MS = 5_000;
 const MAX_SHUTDOWN_MS = 35_000;
 /** A message uses a connection for a few milliseconds and then waits for the provider, so many messages can share them. */
 const MAX_DELIVERY_CONNECTIONS = 10;
-/** Connections besides the ones used to send: heartbeat, history and adapters. */
-const EXTRA_CONNECTIONS = 3;
+/** Connections besides the ones used to send: heartbeat, history, adapters and status webhooks. */
+const EXTRA_CONNECTIONS = 4;
+/** An application only has to say that it got the events. */
+const STATUS_WEBHOOK_TIMEOUT_MS = 5_000;
 
 async function main(): Promise<void> {
     const envFile = fileURLToPath(new URL('../.env', import.meta.url));
@@ -35,11 +40,13 @@ async function main(): Promise<void> {
     const workerId = resolveWorkerId(config.workerId);
 
     let worker: Worker | undefined;
+    let statuses: StatusDispatcher | undefined;
     const shutDown = (reason: string, exitCode = 0) => {
         logger.info('Stopping', { reason });
         process.exitCode = exitCode;
         if (!worker) process.exit();
         worker.stop();
+        statuses?.stop();
         setTimeout(() => {
             logger.warn('Stopped before finishing. The backend will return the jobs to the queue');
             process.exit();
@@ -73,6 +80,10 @@ async function main(): Promise<void> {
         queue, suppression: new SuppressionFilter({ pool, log }), directory, delivery, heartbeat, logger, batchSize: config.batchSize, concurrency: config.concurrency
     });
 
+    statuses = new StatusDispatcher({
+        store: new StatusEventStore(pool), post: (url, content) => postToPublic(url, content, { timeoutMs: STATUS_WEBHOOK_TIMEOUT_MS }), logger
+    });
+
     const syncAdapters = async () => {
         try {
             await registry.sync();
@@ -96,7 +107,7 @@ async function main(): Promise<void> {
     logger.info('Worker ready', { workerId, workerName: config.workerName });
     if (isWeakSecret(config.encryptionKey)) logger.warn('ENCRYPTION_KEY is easy to guess. Use a long random value, such as the one of setup.sh');
 
-    await worker.run();
+    await Promise.all([worker.run(), statuses.run()]);
 
     timers.forEach(clearInterval);
     await quota.flush();

@@ -12,7 +12,7 @@ const EVENT_COLORS: Record<string, string> = {
     webhook_accepted: 'var(--good)', webhook_opened: 'var(--good)', webhook_clicked: 'var(--good)',
     webhook_soft_reject: 'var(--warning)', webhook_hard_reject: 'var(--warning)', webhook_complained: 'var(--warning)', bounced: 'var(--warning)', rejected: 'var(--warning)', complained: 'var(--warning)',
     failover: 'var(--warning)', rescheduled: 'var(--warning)', quota_exceeded: 'var(--warning)',
-    no_active_adapters: 'var(--warning)', provider_not_found: 'var(--warning)', provider_paused: 'var(--warning)'
+    no_active_adapters: 'var(--warning)', provider_not_found: 'var(--warning)', provider_paused: 'var(--warning)', status_webhook_failed: 'var(--warning)'
 };
 
 const find = (key: string): TextKey | undefined => Object.hasOwn(en, key) ? key as TextKey : undefined;
