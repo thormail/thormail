@@ -17,3 +17,9 @@ updates:
     directories: [/docker/backend, /docker/worker, /docker/dashboard, /docker/postgres]
     schedule:
       interval: weekly
+    # Node.js stays on its LTS version and PostgreSQL on 18: a new major version is a decision, not an update.
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
