@@ -1,0 +1,24 @@
+# The whole test suite, as tests/run.sh runs it: types, unit and integration tests, the website, and the end-to-end
+# tests with the real images and the published adapters. It must pass before a pull request is merged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push of the same branch replaces the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: tests/run.sh
