@@ -5,7 +5,10 @@ import { HttpError } from '../http/errors.ts';
 import { createSignedToken, readSignedToken } from './signed-token.ts';
 import { ALL_PERMISSIONS, type Permission, permissionsOf, type Preset } from '@thormail/shared/permissions';
 
+/** A token lasts a day. The dashboard renews it while it is used. */
 const DURATION_SECONDS = 24 * 60 * 60;
+/** Renewals end this long after the password, so a stolen token does not live for ever. */
+const MAX_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const SECOND_STEP_SECONDS = 5 * 60;
 
 /** A role of a workspace. A default role has no name until somebody gives it one: the dashboard translates it. */
@@ -33,6 +36,8 @@ export interface Session {
     isOwner: boolean;
     /** Changes when the user ends their sessions: every token with another number stops working. */
     sessionVersion: number;
+    /** When the user gave the password, in seconds. Renewals keep it. */
+    signedInAt: number;
 }
 
 /** The role of `member`, a row of workspace_members, as `role`. */
@@ -74,8 +79,18 @@ export class Sessions {
     }
 
     /** The token only says who the user is and where. What they can do is read from the database in each request. */
-    createToken({ userId, email, workspaceId, sessionVersion }: Pick<Session, 'userId' | 'email' | 'workspaceId' | 'sessionVersion'>): string {
-        return createSignedToken({ userId, email, workspaceId, v: sessionVersion }, { secret: this.#secret, seconds: DURATION_SECONDS });
+    createToken({ userId, email, workspaceId, sessionVersion, signedInAt = Math.floor(Date.now() / 1000) }:
+        Pick<Session, 'userId' | 'email' | 'workspaceId' | 'sessionVersion'> & { signedInAt?: number }): string {
+        return createSignedToken({ userId, email, workspaceId, v: sessionVersion, s: signedInAt }, { secret: this.#secret, seconds: DURATION_SECONDS });
+    }
+
+    /**
+     * A new token for a session that is still valid, so a user who works is not sent out after a day.
+     * @throws {HttpError} 401 when the sign-in was more than 30 days ago.
+     */
+    renew(session: Session): string {
+        if (Date.now() / 1000 - session.signedInAt > MAX_SESSION_SECONDS) throw new HttpError(401, 'auth.session_expired');
+        return this.createToken(session);
     }
 
     /**
@@ -110,8 +125,8 @@ export class Sessions {
         `, [claims.userId, claims.workspaceId, claims.sessionVersion]);
         const [row] = rows;
         if (!row) return undefined;
-        const { userId, workspaceId, sessionVersion } = claims;
-        return { userId, email: row.email, workspaceId, sessionVersion, isOwner: row.isOwner, membership: membershipOf(row) };
+        const { userId, workspaceId, sessionVersion, signedInAt } = claims;
+        return { userId, email: row.email, workspaceId, sessionVersion, signedInAt, isOwner: row.isOwner, membership: membershipOf(row) };
     }
 
     readonly middleware: RequestHandler = async (request, _response, next) => {
@@ -123,14 +138,16 @@ export class Sessions {
         next();
     };
 
-    #verify(token: string): { userId: string; workspaceId: string | null; sessionVersion: number } {
-        const { userId, workspaceId, v } = readSignedToken(token, this.#secret) ?? {};
+    #verify(token: string): { userId: string; workspaceId: string | null; sessionVersion: number; signedInAt: number } {
+        const { userId, workspaceId, v, s, iat } = readSignedToken(token, this.#secret) ?? {};
         if (typeof userId !== 'string' || !UUID.test(userId)) throw new HttpError(401, 'auth.invalid_token');
         // The tokens of older versions have no number.
         const sessionVersion = v === undefined ? 0 : v;
         if (typeof sessionVersion !== 'number' || !Number.isInteger(sessionVersion)) throw new HttpError(401, 'auth.invalid_token');
-        if (!workspaceId) return { userId, workspaceId: null, sessionVersion };
+        // The tokens of older versions do not say when the user signed in: they count from when they were made.
+        const signedInAt = typeof s === 'number' ? s : typeof iat === 'number' ? iat : 0;
+        if (!workspaceId) return { userId, workspaceId: null, sessionVersion, signedInAt };
         if (typeof workspaceId !== 'string' || !UUID.test(workspaceId)) throw new HttpError(401, 'auth.invalid_token');
-        return { userId, workspaceId, sessionVersion };
+        return { userId, workspaceId, sessionVersion, signedInAt };
     }
 }

@@ -134,7 +134,7 @@ The suppression list is shared by all the workspaces. A hard bounce in one works
 | Caller | Authentication |
 |---|---|
 | Applications (`/v1`) | `X-Workspace-ID` and `X-API-Key` headers |
-| Dashboard (`/api`) | JWT signed with `JWT_SECRET`. The token only says who the user is, where, and the number of their sessions; the database says what they can do in every request, so a change of role, a suspension, a removal or ending the sessions works at once |
+| Dashboard (`/api`) | JWT signed with `JWT_SECRET`. The token only says who the user is, where, and the number of their sessions; the database says what they can do in every request, so a change of role, a suspension, a removal or ending the sessions works at once. A token lasts 24 hours; the open dashboard renews it in its last 12 hours (`POST /api/auth/renew`), and renewals stop 30 days after the password |
 | Provider webhooks (`/api/v1/webhooks`) | None in the backend. Each adapter must verify the provider's signature |
 
 Signing in:

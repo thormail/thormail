@@ -162,6 +162,9 @@ export async function startBackend(env?: Record<string, string>) {
             return role!.id;
         },
 
+        /** A token signed as the backend signs them, with any content. */
+        signToken: (claims: object, seconds: number) => createSignedToken(claims, { secret: JWT_SECRET, seconds }),
+
         /** A session of the one owner of the installation, in the workspace. The owner is created the first time. */
         async createOwnerToken(workspace: Workspace): Promise<string> {
             const { rows: [owner] } = await db.query<{ id: string; email: string }>(`
