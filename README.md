@@ -79,6 +79,7 @@ Do you run the paid beta, or another older version? Read [Update an installation
 | Connect a provider that has no adapter | [Write an adapter](docs/guides/adapters/write-an-adapter.md) |
 | Look up a field, a limit or an error | Contracts of the [API](docs/contracts/api/send.md) and the [adapters](docs/contracts/adapters/adapter.md) |
 | Understand how it works inside | [Architecture](docs/architecture.md) and [decisions](docs/decisions) |
+| Read all of it as a website | [thormail.github.io/thormail](https://thormail.github.io/thormail/) |
 | Know what is new in each version | [Changelog](CHANGELOG.md) |
 | Move from the paid beta | [Update an installation of an older version](docs/guides/update-an-installation-of-an-older-version.md) |
 

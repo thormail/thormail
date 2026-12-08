@@ -2,7 +2,7 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-08
 
 ThorMail is now free and open source, under the [MIT license](LICENSE). It was rewritten from the ground up: the same API for your applications, with a new core, a new dashboard and nothing to pay. To move an installation of the paid beta, read [Update an installation of an older version](docs/guides/update-an-installation-of-an-older-version.md).
 

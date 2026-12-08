@@ -54,7 +54,7 @@ It checks the types and runs all the tests in Docker, with its own database. The
 
 ## Documentation
 
-The documents of the repository are also [the website](https://thormail.github.io/thormail/), made with VitePress in [`website`](website): the README is its home page, and each document is a page, so there is only one copy of each. Once the repository is public, the workflow [`release/pages-workflow.yml`](release/pages-workflow.yml), copied to `.github/workflows/pages.yml`, publishes it after each change on `main`. To see it while you write:
+The documents of the repository are also [the website](https://thormail.github.io/thormail/), made with VitePress in [`website`](website): the README is its home page, and each document is a page, so there is only one copy of each. The workflow `.github/workflows/pages.yml` publishes it after each change on `main`. To see it while you write:
 
 ```bash
 cd website && npm ci && npm run dev
@@ -83,6 +83,6 @@ The maintainers publish a version with a tag. Versions follow [semantic versioni
 3. The update notes are in [the update guide](docs/guides/update-an-installation-of-an-older-version.md), if the version changes something for the users.
 4. `git tag v2.0.0 && git push origin v2.0.0`.
 
-The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, an access token of Docker Hub with read and write access to the repositories of `thormail`.
+The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, a personal access token of Docker Hub with the permissions "Read, Write, Delete": the action that writes the pages of Docker Hub needs them.
 
 `latest` is not published: the compose file of the paid beta pulls it, and a new major version needs the steps of the update guide. Compose files and the docs use the major version, such as `:2`.
