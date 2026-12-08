@@ -6,6 +6,9 @@ import { Code } from '../ui/code.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { Loaded } from '../ui/loaded.tsx';
 import { Segments } from '../ui/segments.tsx';
+import { AttachmentList } from './attachment-list.tsx';
+import { attachmentsOf } from './attachments.ts';
+import styles from './content-dialog.module.css';
 import { MessagePreview } from './message-preview.tsx';
 import { fillBody, type MessageContent, type QueuedMessage } from './message.ts';
 
@@ -30,7 +33,12 @@ export function ContentDialog({ message: { id, subject }, onClose }: { message: 
     return (
         <Dialog isWide title={subject || t('home.no_subject')} onClose={onClose}
             aside={<Segments label={t('message.view')} value={view} options={views.map(value => ({ value, text: t(`message.${value}`) }))} onChange={setChosen} />}>
-            <Loaded content={content}>{data => <Content content={data} view={view} />}</Loaded>
+            <Loaded content={content}>{data => (
+                <div className={styles.content}>
+                    <Content content={data} view={view} />
+                    <AttachmentList attachments={attachmentsOf(data)} />
+                </div>
+            )}</Loaded>
         </Dialog>
     );
 }
