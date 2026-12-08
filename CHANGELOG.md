@@ -2,6 +2,24 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
+## [2.0.1] - 2026-12-08
+
+### Added
+
+- Adapters written in TypeScript: the entry of an adapter is what `main` or `exports` of its `package.json` gives, so a build in `dist/` loads ([contract 1.2](docs/contracts/adapters/adapter.md)).
+- An adapter that GitHub Actions publishes with npm trusted publishing shows as published by the ThorMail project only when its provenance says that it was built by [thormail-ecosystem](https://github.com/thormail/thormail-ecosystem).
+- The worker image has a health check: the worker writes `ALIVE_FILE` after each heartbeat that reaches the database.
+- `PG_PARTMAN_VERSION`, to restore a database of the paid beta that had another version of `pg_partman`.
+
+### Changed
+
+- The tag `latest` of the images is the newest version. An installation of the paid beta that has not moved yet pins its images first, as the [update guide](docs/guides/update-an-installation-of-an-older-version.md) says.
+
+### Fixed
+
+- The open dashboard renews its session, so a person who works is not sent to the sign-in after 24 hours. Renewals stop 30 days after the password, and changing it or **Sign out elsewhere** still ends the session at once.
+- The update guide from the paid beta: version 2 runs as its own Compose project, so it never replaces the containers of the beta; the copy uses the user and the database of the beta; the days of history are kept; and it says which addresses to change for HTTPS.
+
 ## [2.0.0] - 2026-12-08
 
 ThorMail is now free and open source, under the [MIT license](LICENSE). It was rewritten from the ground up: the same API for your applications, with a new core, a new dashboard and nothing to pay. To move an installation of the paid beta, read [Update an installation of an older version](docs/guides/update-an-installation-of-an-older-version.md).
@@ -84,4 +102,5 @@ ThorMail is now free and open source, under the [MIT license](LICENSE). It was r
 - The backend and the workers use less memory ([decision 0004](docs/decisions/0004-keep-the-workers-in-node-js.md)).
 - Open dashboards are told what changed, instead of asking every few seconds.
 
+[2.0.1]: https://github.com/thormail/thormail/releases/tag/v2.0.1
 [2.0.0]: https://github.com/thormail/thormail/releases/tag/v2.0.0
