@@ -4,7 +4,7 @@ They use ThorMail as a person does: the Docker images of `docker/`, the public A
 
 - **Mailpit** is the SMTP server, and its API says what arrived.
 - **The other providers are invented** by `test/providers.ts`. In the network of the tests, names such as `api.resend.com` are the container of the tests, with a certificate that is created for each run. So the adapters do not know that it is a test, and their messages stay in that network. The accounts are invented too. **An adapter that calls another name needs it in `docker-compose.yml`**, in the aliases and in the certificate.
-- The only thing that comes from the internet are the npm packages. The versions of the adapters are fixed in `test/published-adapters.test.ts`.
+- The only thing that comes from the internet are the npm packages. The versions of the adapters are fixed in the `devDependencies` of `package.json`, so Dependabot proposes each new version and the suite tries it first.
 
 | File | What it proves |
 |---|---|

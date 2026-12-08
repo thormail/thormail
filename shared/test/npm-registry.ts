@@ -9,12 +9,15 @@ import { promisify } from 'node:util';
 interface Published {
     manifest: Record<string, unknown>;
     publisher: string;
+    provenance: string | undefined;
     tarball: Buffer;
 }
 
 export interface PublishOptions {
     /** Account that publishes the package. */
     publisher?: string;
+    /** The repository whose GitHub Actions publish it with trusted publishing. Then the publisher is "GitHub Actions". */
+    provenance?: string;
     manifest?: Record<string, unknown>;
     files?: Record<string, string>;
 }
@@ -25,18 +28,30 @@ export async function startNpmRegistry() {
     const packages = new Map<string, Map<string, Published>>();
     const advisories: Record<string, { title: string; severity: string }[]> = {};
 
+    const user = ({ publisher, provenance }: Published) =>
+        provenance ? { name: 'GitHub Actions', trustedPublisher: { id: 'github' } } : { name: publisher };
+    // What the registry answers for a version published with provenance: a signed statement of where it was built.
+    const attestations = ({ provenance }: Published) => ({
+        attestations: provenance ? [{
+            predicateType: 'https://slsa.dev/provenance/v1',
+            bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify({
+                predicate: { buildDefinition: { externalParameters: { workflow: { repository: provenance, path: '.github/workflows/release.yml' } } } }
+            })).toString('base64') } }
+        }] : []
+    });
     const describe = (name: string, versions: Map<string, Published>) => ({
         name,
         description: `The ${name} package`,
         'dist-tags': { latest: [...versions.keys()].at(-1) },
         time: Object.fromEntries([...versions.keys()].map(version => [version, new Date().toISOString()])),
-        versions: Object.fromEntries([...versions].map(([version, { manifest, publisher }]) =>
-            [version, { ...manifest, _npmUser: { name: publisher }, dist: { tarball: `${url}/${name}/-/${version}.tgz` } }]))
+        versions: Object.fromEntries([...versions].map(([version, published]) =>
+            [version, { ...published.manifest, _npmUser: user(published), dist: { tarball: `${url}/${name}/-/${version}.tgz` } }]))
     });
     const search = () => ({
         objects: [...packages].map(([name, versions]) => {
-            const [version, { publisher }] = [...versions].at(-1)!;
-            return { package: { name, version, description: `The ${name} package`, publisher: { username: publisher } } };
+            const [version, published] = [...versions].at(-1)!;
+            const { name: username, ...trusted } = user(published);
+            return { package: { name, version, description: `The ${name} package`, publisher: { username, ...trusted } } };
         })
     });
 
@@ -45,6 +60,11 @@ export async function startNpmRegistry() {
         const answer = (body: unknown) => response.setHeader('content-type', 'application/json').end(JSON.stringify(body));
         if (path.startsWith('-/v1/search')) return answer(search());
         if (path.startsWith('-/npm/v1/security/advisories')) return answer(advisories);
+        if (path.startsWith('-/npm/v1/attestations/')) {
+            const [, name = '', version = ''] = /^-\/npm\/v1\/attestations\/(.+)@([^@]+)$/.exec(path) ?? [];
+            const published = packages.get(name)?.get(version);
+            return published?.provenance ? answer(attestations(published)) : response.writeHead(404).end('{}');
+        }
         const [name = '', file] = path.split('/-/');
         const versions = packages.get(name);
         if (!versions) return response.writeHead(404).end('{}');
@@ -57,7 +77,7 @@ export async function startNpmRegistry() {
         url,
         advisories,
         close: () => { server.close(); },
-        async publish(name: string, version: string, code: string, { publisher = 'someone', manifest = {}, files = {} }: PublishOptions = {}): Promise<void> {
+        async publish(name: string, version: string, code: string, { publisher = 'someone', provenance, manifest = {}, files = {} }: PublishOptions = {}): Promise<void> {
             const source = join(folder, `${name}-${version}`);
             const fullManifest = { name, version, type: 'module', main: 'index.js', ...manifest };
             const content = { 'index.js': code, 'package.json': JSON.stringify(fullManifest), ...files };
@@ -67,7 +87,7 @@ export async function startNpmRegistry() {
             }
             await promisify(execFile)('tar', ['-czf', 'package.tgz', 'package'], { cwd: source });
             const versions = packages.get(name) ?? new Map<string, Published>();
-            packages.set(name, versions.set(version, { manifest: fullManifest, publisher, tarball: await readFile(join(source, 'package.tgz')) }));
+            packages.set(name, versions.set(version, { manifest: fullManifest, publisher, provenance, tarball: await readFile(join(source, 'package.tgz')) }));
         }
     };
 }

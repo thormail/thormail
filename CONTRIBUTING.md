@@ -6,7 +6,7 @@ Thank you for helping. Bugs, ideas, documentation, translations and code are all
 
 - **A bug:** open an issue with the version, what you did, what you expected and what happened. Remove addresses, keys and the content of messages from the logs.
 - **An idea:** open an issue first and describe the problem that it solves. [Vision](docs/vision.md) says what ThorMail is and what it is not.
-- **A provider:** it does not go in this repository. [Write an adapter](docs/guides/adapters/write-an-adapter.md) and publish it in npm.
+- **A provider:** it does not go in this repository. [Write an adapter](docs/guides/adapters/write-an-adapter.md) and publish it in npm. To make it an official adapter of the project, propose it in [thormail-ecosystem](https://github.com/thormail/thormail-ecosystem).
 - **A security problem:** follow [SECURITY.md](SECURITY.md).
 
 ## Prepare your computer
