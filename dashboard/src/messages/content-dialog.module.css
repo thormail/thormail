@@ -1,0 +1,2 @@
+/* The attachments take what they need, and the content the rest of the height. */
+.content { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-4); min-height: 0; }
