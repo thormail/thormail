@@ -1,6 +1,7 @@
 #!/bin/sh
-# Installs the published old version, fills it as a user does, updates it in place to this version and checks that
-# nothing was lost. It downloads the old images, so it is not part of tests/run.sh. See README.md.
+# Installs the paid beta, fills it as a user does, moves it to a new installation of this version as the update guide
+# says, and checks that nothing was lost. It downloads the images of the beta, so it is not part of tests/run.sh.
+# See README.md.
 set -eu
 cd "$(dirname "$0")"
 
@@ -17,8 +18,14 @@ step fill http://old-backend:4000
 docker compose stop old-worker
 step wait http://old-backend:4000
 
-# The update of the documentation: the same database and volumes, new images, and no `down`.
+# The steps of the update guide: a copy of the database of the beta, restored in a new installation before it starts.
+# The beta stops first, so nothing changes after the copy.
 docker compose stop old-backend
-docker compose --profile old rm --force old-backend old-worker redis
+DUMP=$(mktemp)
+# The database of the beta asks for the password also inside its container, so it comes from the variables of the container.
+docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -Fc -h 127.0.0.1 -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$DUMP"
+docker compose --profile new up -d --wait new-postgres
+docker compose exec -T new-postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --role="$POSTGRES_USER" -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$DUMP"
+rm -f "$DUMP"
 docker compose --profile new up -d --wait new-backend new-worker
 step check http://new-backend:4000

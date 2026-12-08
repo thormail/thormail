@@ -74,4 +74,4 @@ The maintainers publish a version with a tag. Versions follow [semantic versioni
 
 The workflow of the releases, `.github/workflows/release.yml`, builds the four images for `linux/amd64` and `linux/arm64` and publishes them on Docker Hub (`thormail/…`) and on `ghcr.io/thormail/…`, with the tags `2.0.0`, `2.0` and `2`. It also writes their pages on Docker Hub from [`docker/hub`](docker/hub). It needs two secrets of the repository: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, an access token of Docker Hub with read and write access to the repositories of `thormail`.
 
-`latest` is moved by hand, only when the users of the older images have had time to read the update guide.
+`latest` is not published: the compose file of the paid beta pulls it, and a new major version needs the steps of the update guide. Compose files and the docs use the major version, such as `:2`.

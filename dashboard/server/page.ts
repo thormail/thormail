@@ -13,15 +13,13 @@ function createPolicy(apiBase: string): string {
 }
 
 /**
- * `PUBLIC_API_URL`, the same name as in the `.env` of Docker. Without it, `NUXT_PUBLIC_API_BASE`, the name of the older
- * versions, which installations made by hand can still have.
+ * `PUBLIC_API_URL`, the same name as in the `.env` of Docker.
  * @throws If the variable is not a web address.
  */
 export function readApiBase(environment: Record<string, string | undefined>): string {
-    const name = environment.PUBLIC_API_URL?.trim() ? 'PUBLIC_API_URL' : 'NUXT_PUBLIC_API_BASE';
-    const apiBase = environment[name]?.trim().replace(/\/+$/, '') ?? '';
+    const apiBase = environment.PUBLIC_API_URL?.trim().replace(/\/+$/, '') ?? '';
     if (apiBase && !/^https?:$/.test(URL.parse(apiBase)?.protocol ?? '')) {
-        throw new Error(`${name} must be an http or https address`);
+        throw new Error('PUBLIC_API_URL must be an http or https address');
     }
     return apiBase;
 }

@@ -43,7 +43,7 @@ jobs:
           images: |
             thormail/${{ matrix.repository }}
             ghcr.io/thormail/${{ matrix.repository }}
-          # latest moves later, by hand: installations of the beta that pull latest need the update guide first.
+          # No latest: the compose file of the paid beta pulls it, and version 2 needs the steps of the update guide.
           flavor: latest=false
           tags: |
             type=semver,pattern={{version}}

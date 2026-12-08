@@ -34,7 +34,7 @@ Edit `.env` and run `docker compose up -d` again.
 | `JWT_SECRET` | Required | Signs the dashboard sessions |
 | `ENCRYPTION_KEY` | Required | Encrypts the adapter credentials. **Keep a copy** |
 | `PUBLIC_API_URL` | `http://localhost:4000` | Address of the backend as seen from the browser |
-| `BACKEND_PORT`, `DASHBOARD_PORT` | `4000`, `3000` | Ports on this machine. `FRONTEND_PORT`, the name of older versions, is still read |
+| `BACKEND_PORT`, `DASHBOARD_PORT` | `4000`, `3000` | Ports on this machine |
 | `WORKER_REPLICAS` | `1` | Number of workers. To send faster, raise `CONCURRENCY` first |
 | `CORS_ORIGIN` | `*` | Addresses that can call the backend from a browser, separated by commas |
 | `DASHBOARD_URL` | `CORS_ORIGIN`, if it is one address | The HTTPS address of the dashboard. Without it there are no passkeys |

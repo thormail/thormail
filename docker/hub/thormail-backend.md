@@ -17,6 +17,6 @@ docker compose up -d
 
 ## Tags
 
-`2.0.0` is one exact version. `2.0` gets its fixes, and `2` every version that keeps working with yours. Use `2` unless you need to fix one exact version. The `beta` tags are the older paid beta.
+`2.0.0` is one exact version. `2.0` gets its fixes, and `2` every version that keeps working with yours. Use `2` unless you need to fix one exact version. `latest` and the `beta` tags are the older paid beta: to move from it, follow the update guide.
 
 Images for `linux/amd64` and `linux/arm64`, also at `ghcr.io/thormail/thormail-backend`.

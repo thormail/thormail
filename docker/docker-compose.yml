@@ -63,8 +63,7 @@ services:
       postgres:
         condition: service_healthy
 
-  # The dashboard. Older versions called this service `frontend`: `docker compose up -d --remove-orphans` removes that
-  # container when you update, so it does not keep the port.
+  # The dashboard.
   dashboard:
     build:
       context: ..
@@ -75,8 +74,7 @@ services:
       # The browser calls this address, so it must be reachable from outside.
       PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
     ports:
-      # FRONTEND_PORT is the name of the older versions.
-      - "${DASHBOARD_PORT:-${FRONTEND_PORT:-3000}}:3000"
+      - "${DASHBOARD_PORT:-3000}:3000"
 
   worker:
     build:

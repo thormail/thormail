@@ -8,9 +8,10 @@ import { type Installation, openDatabase, save, send, signIn } from './installat
 
 const SMTP_PACKAGE = 'thormail-adapter-smtp';
 
-/** The format of the old version: AES-256-CBC with a key made from the text, `iv:data` in hexadecimal. */
+/** The format of the old version: AES-256-CBC, `iv:data` in hexadecimal, with its key made as it made it. */
 function encryptAsTheOldVersion(text: string): string {
-    const key = scryptSync(process.env.ENCRYPTION_KEY ?? '', 'salt', 32);
+    const secret = process.env.ENCRYPTION_KEY ?? '';
+    const key = secret.length === 64 ? Buffer.from(secret, 'hex') : secret.length === 32 ? Buffer.from(secret, 'utf8') : scryptSync(secret, 'salt', 32);
     const iv = randomBytes(16);
     const cipher = createCipheriv('aes-256-cbc', key, iv);
     return `${iv.toString('hex')}:${Buffer.concat([cipher.update(text), cipher.final()]).toString('hex')}`;

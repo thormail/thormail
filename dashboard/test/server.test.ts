@@ -53,9 +53,7 @@ test('the assets are kept by the browser, and one that does not exist is not the
 test('the configuration has the documented defaults, and a wrong value stops the start', () => {
     assert.deepEqual(readConfig({}), { port: 3000, apiBase: '' });
     assert.deepEqual(readConfig({ PORT: '80', PUBLIC_API_URL: 'http://localhost:4000/' }), { port: 80, apiBase: 'http://localhost:4000' });
-    assert.equal(readConfig({ NUXT_PUBLIC_API_BASE: 'https://old.example.com' }).apiBase, 'https://old.example.com', 'the name of the older versions still works');
-    assert.equal(readConfig({ PUBLIC_API_URL: 'https://new.example.com', NUXT_PUBLIC_API_BASE: 'https://old.example.com' }).apiBase, 'https://new.example.com');
     assert.throws(() => readConfig({ PUBLIC_API_URL: 'ftp://x' }), /PUBLIC_API_URL/);
     assert.throws(() => readConfig({ PORT: 'x' }), /PORT/);
-    assert.throws(() => readConfig({ NUXT_PUBLIC_API_BASE: 'javascript:alert(1)' }), /NUXT_PUBLIC_API_BASE/);
+    assert.throws(() => readConfig({ PUBLIC_API_URL: 'javascript:alert(1)' }), /PUBLIC_API_URL/);
 });

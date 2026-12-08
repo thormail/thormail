@@ -19,7 +19,7 @@ Vite passes the calls to the backend. If yours has another address, set `API_TAR
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PUBLIC_API_URL` | Empty | Address of the backend as seen from the browser. Empty when both have the same one. The build and the server read it. Without it, they read `NUXT_PUBLIC_API_BASE`, the name of older versions |
+| `PUBLIC_API_URL` | Empty | Address of the backend as seen from the browser. Empty when both have the same one. The build and the server read it |
 | `PORT` | `3000` | Port of the server of the Docker image |
 
 ## Where things are

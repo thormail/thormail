@@ -1,5 +1,5 @@
-# An installation of the published old version, updated in place to this one. Use ./run.sh.
-# The database lives in a volume, as in a real installation, and everything is deleted at the end.
+# An installation of the paid beta, moved to a new installation of this version as the update guide says: a copy of its
+# database restored in the new one. Use ./run.sh. Everything is deleted at the end.
 name: thormail-upgrade
 
 x-database: &database
@@ -9,10 +9,21 @@ x-database: &database
   DB_PASSWORD: thormail
   DB_NAME: thormail
   JWT_SECRET: only-for-the-upgrade-test
-  ENCRYPTION_KEY: only-for-the-upgrade-test
+  # 32 characters, as the installer of the beta made it.
+  ENCRYPTION_KEY: &key 0f1e2d3c4b5a69788796a5b4c3d2e1f0
+
+# The new installation: its own database and JWT_SECRET, as setup.sh makes them, and the ENCRYPTION_KEY of the beta.
+x-new-database: &new-database
+  DB_HOST: new-postgres
+  DB_PORT: "5432"
+  DB_USER: thormail
+  DB_PASSWORD: thormail-new
+  DB_NAME: thormail_db
+  JWT_SECRET: only-for-the-new-installation-of-the-test
+  ENCRYPTION_KEY: *key
 
 services:
-  # The database of the old installation stays the same during the update.
+  # The database of the beta.
   postgres:
     image: thormail/postgres-thormail:latest
     environment:
@@ -62,19 +73,34 @@ services:
       - worker-adapters:/app/extensions
     depends_on: [postgres]
 
+  # The database of the new installation, where the copy of the beta is restored.
+  new-postgres:
+    build: ../../docker/postgres
+    profiles: [new]
+    environment:
+      POSTGRES_USER: thormail
+      POSTGRES_PASSWORD: thormail-new
+      POSTGRES_DB: thormail_db
+    volumes:
+      - new-database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "thormail", "-d", "thormail_db"]
+      interval: 1s
+      retries: 60
+
   new-backend:
     build:
       context: ../..
       dockerfile: docker/backend/Dockerfile
     profiles: [new]
     environment:
-      <<: *database
+      <<: *new-database
       # The update ignores it: the user already exists.
       STARTUP_PASSWORD: Not-used-by-the-update-1
     volumes:
-      - backend-adapters:/app/extensions
+      - new-backend-adapters:/app/extensions
     depends_on:
-      postgres:
+      new-postgres:
         condition: service_healthy
 
   new-worker:
@@ -83,9 +109,9 @@ services:
       dockerfile: docker/worker/Dockerfile
     profiles: [new]
     environment:
-      <<: *database
+      <<: *new-database
     volumes:
-      - worker-adapters:/app/extensions
+      - new-worker-adapters:/app/extensions
     depends_on:
       new-backend:
         condition: service_healthy
@@ -106,7 +132,7 @@ services:
       OWNER_PASSWORD: Old-installation-1
       STATE_FILE: /state/state.json
       DATABASE_URL: postgres://thormail:thormail@postgres:5432/thormail
-      ENCRYPTION_KEY: only-for-the-upgrade-test
+      ENCRYPTION_KEY: *key
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
     volumes:
       - ../..:/repository:ro
@@ -117,5 +143,8 @@ volumes:
   database:
   backend-adapters:
   worker-adapters:
+  new-database:
+  new-backend-adapters:
+  new-worker-adapters:
   state:
   steps:

@@ -1,8 +1,10 @@
 # ThorMail
 
-**One API for your messages, and several providers behind it.** Your application sends a message to ThorMail. ThorMail saves it in a queue, delivers it through the providers that you choose, and uses another one when the first fails.
+**A self-hosted messaging API for any channel, with any provider behind it.** Your application sends a message to ThorMail: an email, an SMS, a WhatsApp or push message, or data for another system or an IoT device. ThorMail saves it in a queue, delivers it through the providers that you choose, and changes to another one by itself when the first fails.
 
-It runs on your own server. There are no plans, license keys or limits, and your messages only go to the providers that you choose.
+Each provider is an adapter, and the adapter says what kind of message it sends. The [ecosystem of adapters](https://github.com/thormail/thormail-ecosystem) is open: use the published ones (SMTP, Amazon SES, Resend, Mandrill, OneSignal, Telegram, any HTTP API…) or [write your own](docs/guides/adapters/write-an-adapter.md).
+
+It runs on your own server: an open-source alternative to SendGrid and Mailgun. There are no plans, license keys or limits, and your messages only go to the providers that you choose.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
@@ -17,7 +19,8 @@ It runs on your own server. There are no plans, license keys or limits, and your
 - **Shows what happened to each message**, step by step, in a live dashboard in English and Spanish.
 - **Protects your reputation.** An address that does not exist goes to the suppression list and gets nothing more.
 - **Templates, batches, messages for later and alerts** in Slack, Telegram, Discord, ntfy, Opsgenie or a webhook.
-- **Connects with anything.** An adapter is a small npm package: SMTP, Amazon SES, Resend, Mandrill, OneSignal, Telegram, any HTTP API, or yours.
+- **Connects with anything.** An adapter is a small npm package, so any provider of any channel fits: install one from the dashboard, or publish yours in the [open ecosystem](https://github.com/thormail/thormail-ecosystem).
+- **Works for teams.** Workspaces with their own providers, API key and roles, permissions for each screen, two-step verification and passkeys.
 
 <table>
   <tr>

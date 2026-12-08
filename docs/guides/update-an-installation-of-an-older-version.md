@@ -16,7 +16,7 @@ tags: update, upgrade, migration
 
 ## When to use this
 
-You run an older ThorMail: the paid beta with a license, with Redis, or with the images of Docker Hub. The update keeps your users, API keys, adapters and their credentials, webhook addresses, templates, rules and the messages that wait. A test installs the published old version, fills it, updates it and checks all of it on every release.
+You run the paid beta of ThorMail, with its images of Docker Hub. The update keeps your users, API keys, adapters and their credentials, webhook addresses, templates, rules and the messages that wait.
 
 ## From the paid beta to the open source version
 
@@ -31,34 +31,55 @@ If you paid for the beta, thank you: it made this version possible. If the proje
 
 ## Steps
 
-1. **Make a backup** of the database and keep your `.env`, as [the guide of Docker](../../docker/README.md#back-up) explains. After this update the database cannot go back to an older version.
-2. **Stop the applications that send messages** a few seconds before the update: messages that wait in Redis are not sent.
-3. If your installation came from the images of Docker Hub, follow [the next section](#from-the-images-of-docker-hub) first.
-4. Get the new code and run `docker compose up -d --build --remove-orphans`. The migrations run by themselves. `--remove-orphans` removes the Redis container, and the one of the dashboard, whose service was called `frontend`: without it, the old container keeps the port of the dashboard.
-5. Update the workers on other servers at the same time: the first start converts the saved adapter credentials to a stronger encryption, which an older worker cannot read.
-6. **Wait for the first start.** It creates new indexes and prepares the partitions, and meanwhile no message is accepted or sent. With 3 million messages and 9 million lines of history (7 GB) it took about 40 seconds. It also downloads the installed adapters again, so the server needs access to the npm registry.
+The update makes a new installation of version 2 next to the beta, and moves into it a copy of the database of the beta. The beta stays as it was until you delete it, so you can go back at any moment. The installer of the beta put it in `/opt/thormail`.
 
-## From the images of Docker Hub
-
-Installations made with the first public compose file keep their database in an **unnamed volume**. `docker compose down` followed by `up` starts with an empty database.
-
-1. Make a backup as above, and keep your `.env`.
-2. Do not run `docker compose down`.
-3. Build the new images from the root of this repository:
+1. **Stop the applications that send messages**, and then the beta, except its database. Messages that still wait in Redis are not sent.
 
    ```bash
-   for part in backend worker dashboard; do
-     docker build -f docker/$part/Dockerfile -t thormail-$part .
-   done
+   cd /opt/thormail
+   docker compose stop backend worker frontend
    ```
 
-4. In your compose file, use the images `thormail-backend`, `thormail-worker` and `thormail-dashboard` (in the service `dashboard`), delete their `pull_policy` lines and add `restart: unless-stopped` to the three services.
-5. Run `docker compose up -d`.
+2. **Copy the database of the beta** to a file:
 
-Users, API keys, adapters, webhook addresses and queued messages are kept. Two variables need attention:
+   ```bash
+   docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -Fc -h 127.0.0.1 -U "$POSTGRES_USER" "$POSTGRES_DB"' > ~/thormail-beta.dump
+   ```
 
-- `JWT_SECRET` is now required.
-- `IS_MASTER` is now `MASTER`. Change it on extra backend servers **before** the update, or they run the scheduled tasks twice.
+3. **Install version 2** in another folder, with the address of your server, as [Start](../../README.md#start) explains, but do not start it yet:
+
+   ```bash
+   git clone https://github.com/thormail/thormail.git ~/thormail
+   cd ~/thormail/docker
+   ./setup.sh you@example.com your-server-or-domain
+   ```
+
+4. In `~/thormail/docker/.env`, put **the `ENCRYPTION_KEY` of `/opt/thormail/.env`** in place of the new one. Without it, the saved accounts of your providers cannot be read. Change nothing else.
+5. **Restore the copy** in the new database, before the first start:
+
+   ```bash
+   docker compose up -d --wait postgres
+   docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --role="$POSTGRES_USER" -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/thormail-beta.dump
+   ```
+
+6. **Start version 2.** The first start converts the data of the beta by itself, and the workers send the messages that waited:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   It creates new indexes and prepares the partitions, and meanwhile no message is accepted or sent: with 3 million messages and 9 million lines of history (7 GB) it took about 40 seconds. It also downloads the installed adapters again, so the server needs access to the npm registry.
+
+7. **Check** that you can sign in with your user and password, and that your adapters, templates and messages are there. Then start your applications again: the API keys and the webhook addresses are the same.
+8. **Delete the beta** only then, with its data: `cd /opt/thormail && docker compose down --volumes`. To go back instead, stop version 2 and run `docker compose start` in `/opt/thormail`.
+
+Workers on other servers: run the worker of version 2 there with the variables of the new `.env`, and stop the old ones. An older worker cannot read the credentials that version 2 converts.
+
+A test installs the beta, fills it, follows these steps and checks that the users, the API keys, the adapters, the messages, the templates, the rules, the alerts and the webhook addresses still work.
+
+### The all-in-one image
+
+The image `thormail/thormail-oia` is not updated any more. It ran the backend, the worker and the dashboard in one container, with your own PostgreSQL. Follow the same steps, with your PostgreSQL in place of the one of the beta: copy it in step 2 with `pg_dump`, and restore it in step 5.
 
 ## What changes
 
@@ -70,7 +91,7 @@ Redis is no longer used:
 
 - **Messages that are still waiting in Redis are not sent.** To avoid it, stop the applications that send messages a few seconds before the update.
 - Idempotency keys from before the update are forgotten, and so are unfinished password recoveries.
-- The `REDIS_*` variables are ignored. Run `docker compose up -d --build --remove-orphans` to remove the Redis container.
+- The `REDIS_*` variables are not used, and version 2 has no Redis container.
 
 ### Other changes
 
