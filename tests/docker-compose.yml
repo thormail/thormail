@@ -123,6 +123,8 @@ services:
       JWT_SECRET: only-for-the-tests
       EMAIL: owner@example.com
       STARTUP_PASSWORD: Only-for-the-tests-1
+      # Browsers only allow passkeys on HTTPS or localhost, so the test of the passkeys opens the dashboard there.
+      DASHBOARD_URL: http://localhost:3000
     depends_on:
       postgres:
         condition: service_healthy
