@@ -2,6 +2,12 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
+## [2.1.1] - 2026-12-09
+
+### Security
+
+- A pattern (regex) of a routing rule has a limit of time. Before, a person who could create or try rules could write one that stopped the API of all the workspaces for half a minute or more.
+
 ## [2.1.0] - 2026-12-08
 
 ### Added
@@ -121,6 +127,7 @@ ThorMail is now free and open source, under the [MIT license](LICENSE). It was r
 - The backend and the workers use less memory ([decision 0004](docs/decisions/0004-keep-the-workers-in-node-js.md)).
 - Open dashboards are told what changed, instead of asking every few seconds.
 
+[2.1.1]: https://github.com/thormail/thormail/releases/tag/v2.1.1
 [2.1.0]: https://github.com/thormail/thormail/releases/tag/v2.1.0
 [2.0.1]: https://github.com/thormail/thormail/releases/tag/v2.0.1
 [2.0.0]: https://github.com/thormail/thormail/releases/tag/v2.0.0

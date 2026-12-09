@@ -450,6 +450,7 @@ export const en = {
     'rule_match.prefix': 'starts with',
     'rule_match.suffix': 'ends with',
     'rule.unsafe_nested_repetition': 'This pattern can be very slow with some texts. Do not repeat a group that has its own repetition or alternatives, for example (a+)+.',
+    'rule.too_slow': 'This pattern takes too long with that text, so the rule would be ignored. Make it simpler: for example, use .* only once.',
     'rule.unsafe_back_reference': 'Patterns cannot refer back to a group, such as \\1.',
     'rule_match.regex': 'fits the pattern (regex)',
     'template.scope': 'Where it is used',

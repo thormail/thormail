@@ -35,4 +35,4 @@ Some messages must go through one provider: for example, every message for `gmai
 
 The list shows each rule as a sentence. The first rule that matches a message decides; you can order them and turn them off. A message that no rule matches goes by the priority of the adapters.
 
-A pattern (regex) reads only the first 5,000 characters of the data. To find words in a long text, such as the body, use a rule that looks for those words.
+A pattern (regex) reads only the first 5,000 characters of the data. To find words in a long text, such as the body, use a rule that looks for those words. A pattern that takes too long is ignored, and the next rule decides: try it with a long example before you save it.

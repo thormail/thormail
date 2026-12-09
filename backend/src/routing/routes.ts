@@ -1,9 +1,12 @@
 import { isObject, type JsonObject } from '@thormail/shared/json';
 import { type Request, Router } from 'express';
 import { UUID } from '@thormail/shared/uuid';
+import type { Counters } from '../auth/counters.ts';
+import { limitAttempts } from '../auth/limit-attempts.ts';
 import { MAX_INTEGER, readInteger, readObject, readRequiredText } from '../http/body.ts';
 import { HttpError } from '../http/errors.ts';
 import { requirePermission, workspaceSession } from '../http/roles.ts';
+import { SlowPatternError } from './patterns.ts';
 import type { RuleSettings, RuleStore } from './rule-store.ts';
 import { createMatcher, type Matcher, readField, type WeightedAdapter } from './rules.ts';
 
@@ -46,7 +49,7 @@ function readId({ params: { id } }: Request): string {
 }
 
 /** Everybody in the workspace can read the rules. Owners and admins change them. */
-export function createRuleRoutes(rules: RuleStore): Router {
+export function createRuleRoutes({ rules, counters }: { rules: RuleStore; counters: Counters }): Router {
     const router = Router();
 
     router.get('/', requirePermission('rules.view'), async (request, response) => {
@@ -60,13 +63,19 @@ export function createRuleRoutes(rules: RuleStore): Router {
         response.status(201).json(await rules.create(workspaceSession(request).workspaceId, readRule(readObject(request.body))));
     });
     /** Tries a condition with an example, without saving anything. */
-    router.post('/test', requirePermission('rules.view'), (request, response) => {
+    router.post('/test', requirePermission('rules.view'), limitAttempts(counters, 'try-rule', 30), (request, response) => {
         const body = readObject(request.body);
         const { fieldPath, type, value, matches } = readMatcher(body);
         const field = readField(body.sample_payload, fieldPath) ?? null;
-        response.json(field === null
-            ? { matches: false, reason: `Field '${fieldPath}' not found in payload`, field_value: null }
-            : { matches: matches(String(field)), field_value: field, match_type: type, match_value: value });
+        if (field === null) {
+            response.json({ matches: false, reason: `Field '${fieldPath}' not found in payload`, field_value: null });
+            return;
+        }
+        try {
+            response.json({ matches: matches(String(field)), field_value: field, match_type: type, match_value: value });
+        } catch (error) {
+            throw error instanceof SlowPatternError ? new HttpError(400, error.message) : error;
+        }
     });
     /** All the rules, with the one that decides first at the beginning. */
     router.put('/order', requirePermission('rules.edit'), async (request, response) => {

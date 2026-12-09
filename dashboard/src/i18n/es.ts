@@ -451,6 +451,7 @@ export const es: Record<TextKey, string> = {
     'rule_match.prefix': 'empieza por',
     'rule_match.suffix': 'termina en',
     'rule.unsafe_nested_repetition': 'Este patrón puede ser muy lento con algunos textos. No repitas un grupo que ya tiene su propia repetición o alternativas, por ejemplo (a+)+.',
+    'rule.too_slow': 'Este patrón tarda demasiado con ese texto, así que la regla se ignoraría. Hazlo más simple: por ejemplo, usa .* una sola vez.',
     'rule.unsafe_back_reference': 'Los patrones no pueden referirse a un grupo anterior, como \\1.',
     'rule_match.regex': 'cumple el patrón (regex)',
     'template.scope': 'Dónde se usa',
