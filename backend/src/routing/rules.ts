@@ -1,8 +1,7 @@
 import { findPatternRisk } from '@thormail/shared/safe-pattern';
+import { testPattern } from './patterns.ts';
 
-/** The time of a normal pattern can grow with the square of the text, and a field can be as long as the request. */
-const MAX_PATTERN_TEXT = 5_000;
-
+/** @throws {SlowPatternError} If it is a pattern that needs too much time for this text. */
 export type Matcher = (text: string) => boolean;
 
 export interface WeightedAdapter {
@@ -44,7 +43,7 @@ export function createMatcher(type: string, expected: string): Matcher {
             // The dashboard has the words of each reason.
             if (risk) throw new Error(`rule.unsafe_${risk}`);
             const expression = new RegExp(expected);
-            return text => expression.test(text.slice(0, MAX_PATTERN_TEXT));
+            return text => testPattern(expression, text);
         }
         default: throw new Error(`Unknown match type: ${type}`);
     }

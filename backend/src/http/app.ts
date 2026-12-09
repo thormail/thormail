@@ -64,7 +64,7 @@ export function createApp({ corsOrigin, maxPayloadMb, trustProxyHops, requestsPe
     app.use('/api/roles', sessions.middleware, createRoleRoutes({ roles }));
     app.use('/api/settings', sessions.middleware, createSettingsRoutes({ settings, workspaces, templates: templateLibrary }));
     app.use('/api/notifications', sessions.middleware, createAlertRoutes(alerts));
-    app.use('/api/adapter-rules', sessions.middleware, createRuleRoutes(rules));
+    app.use('/api/adapter-rules', sessions.middleware, createRuleRoutes({ rules, counters }));
     app.use('/api/retention', sessions.middleware, createRetentionRoutes(settings));
     app.use('/api/templates', sessions.middleware, createTemplateRoutes(templateLibrary));
 

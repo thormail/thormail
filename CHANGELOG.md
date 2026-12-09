@@ -2,6 +2,12 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Security
+
+- A pattern (regex) of a routing rule has a limit of time. Before, a person who could create or try rules could write one that stopped the API of all the workspaces for half a minute or more.
+
 ## [2.1.0] - 2026-12-08
 
 ### Added

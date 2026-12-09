@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { withoutFinalSlashes } from '@thormail/shared/address';
 import { isEmail } from '../../src/messages/message.ts';
+import { SlowPatternError } from '../../src/routing/patterns.ts';
 import { createMatcher } from '../../src/routing/rules.ts';
 
 /** Node.js answers nobody while it checks a text. Each of these took many seconds when the time grew with the square of the length. */
@@ -24,6 +25,12 @@ test('a very long recipient does not stop the server', () => {
 test('a very long field does not stop the server in a rule with a pattern', () => {
     assertFast(() => assert.equal(createMatcher('regex', '\\d+$')(`${'1'.repeat(LENGTH)}x`), true, 'only the start is read'));
     assertFast(() => assert.equal(createMatcher('regex', '^(.+)@(.+)\\.(com|net)$')('.@'.repeat(LENGTH / 2)), false));
+});
+
+test('a pattern that is slow by itself is stopped, whatever it is', () => {
+    for (const pattern of ['.*.*x', '.*.*.*x', `${'(a?)'.repeat(28)}${'a'.repeat(28)}`]) {
+        assertFast(() => assert.throws(() => createMatcher('regex', pattern)('a'.repeat(27 + (pattern.startsWith('.') ? 5_000 : 0))), SlowPatternError, pattern));
+    }
 });
 
 test('an address with very many slashes does not stop the server', () => {

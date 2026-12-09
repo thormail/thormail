@@ -225,3 +225,31 @@ test('the emails of ThorMail use a template that their workspace can use', async
     assert.deepEqual([wrong.status, wrong.json.error], [400, 'settings.template_elsewhere']);
     await save({ transactional_email_template_id: null });
 });
+
+test('a rule with a very slow pattern is ignored, and the API keeps answering', async () => {
+    const slow = { field_path: 'data.text', match_type: 'regex', match_value: '.*.*x' };
+    const text = 'a'.repeat(5_000);
+    const tried = await backend.request('POST', '/api/adapter-rules/test', { token: admin, body: { ...slow, sample_payload: { data: { text } } } });
+    assert.deepEqual([tried.status, tried.json.error], [400, 'rule.too_slow']);
+
+    const busy = await backend.createWorkspace();
+    await backend.db.query(`
+        INSERT INTO email_providers_config (workspace_id, identifier, credentials_enc, is_active) VALUES ($1, 'thormail:one', '', true), ($1, 'thormail:two', '', true)
+    `, [busy.id]);
+    const add = (match: object, adapter: string, priority: number) => backend.db.query(`
+        INSERT INTO adapter_routing_rules (workspace_id, name, is_active, priority, field_path, match_type, match_value, adapters)
+        SELECT $1, 'Rule', true, $2, field_path, match_type, match_value, $4 FROM jsonb_to_record($3) AS rule(field_path text, match_type text, match_value text)
+    `, [busy.id, priority, JSON.stringify(match), JSON.stringify([{ adapter, priority: 1 }])]);
+    for (let index = 0; index < 50; index++) await add(slow, 'thormail:one', 10);
+    await add({ field_path: 'to', match_type: 'domain', match_value: 'example.com' }, 'thormail:two', 1);
+
+    const start = performance.now();
+    const { status, json } = await backend.request('POST', '/v1/send-batch', {
+        headers: { 'x-workspace-id': busy.id, 'x-api-key': busy.apiKey },
+        body: { subject: 'Hello', data: { text }, emails: Array.from({ length: 100 }, (_, index) => ({ to: `user${index}@example.com` })) }
+    });
+    assert.equal(status, 202);
+    assert.ok(performance.now() - start < 3_000, 'fifty slow rules and a hundred messages would need minutes');
+    const { rows } = await backend.db.query('SELECT DISTINCT requested_adapter FROM email_queue WHERE request_id = ANY($1)', [json.ids]);
+    assert.deepEqual(rows, [{ requested_adapter: 'thormail:two' }], 'the next rule decides');
+});
