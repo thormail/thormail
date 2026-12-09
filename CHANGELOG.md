@@ -2,7 +2,7 @@
 
 The changes of each version of ThorMail. The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-08
 
 ### Added
 
@@ -12,6 +12,10 @@ The changes of each version of ThorMail. The format follows [Keep a Changelog](h
 ### Changed
 
 - A routing rule with a pattern (regex) reads the first 5,000 characters of the field. The other kinds of rules still read all of it.
+
+### Fixed
+
+- A result that the provider told before the worker saved the send was lost, so the message stayed as sent and never as delivered.
 
 ### Security
 
@@ -117,5 +121,6 @@ ThorMail is now free and open source, under the [MIT license](LICENSE). It was r
 - The backend and the workers use less memory ([decision 0004](docs/decisions/0004-keep-the-workers-in-node-js.md)).
 - Open dashboards are told what changed, instead of asking every few seconds.
 
+[2.1.0]: https://github.com/thormail/thormail/releases/tag/v2.1.0
 [2.0.1]: https://github.com/thormail/thormail/releases/tag/v2.0.1
 [2.0.0]: https://github.com/thormail/thormail/releases/tag/v2.0.0

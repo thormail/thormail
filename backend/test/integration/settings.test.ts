@@ -81,16 +81,20 @@ test('a worker that connects is announced, also after the connection with the da
     const addWorker = (hostname: string) => backend.db.query(
         "INSERT INTO worker_nodes (id, hostname, pid, status, last_heartbeat) VALUES (gen_random_uuid(), $1, 1, 'active', NOW())", [hostname]
     );
-    const isListening = async () => (await backend.db.query(
-        "SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND query LIKE 'LISTEN%'"
-    )).rowCount;
+    // The backend listens to several signals one by one, and a connection that was cut can still be in the list for a moment.
+    const listener = async () => (await backend.db.query<{ pid: number }>(`
+        SELECT pid FROM pg_stat_activity
+        WHERE datname = current_database() AND query = 'LISTEN "worker_update_signal"' AND state = 'idle'
+        ORDER BY backend_start DESC LIMIT 1
+    `)).rows[0]?.pid;
     try {
         await new Promise<void>(resolve => { socket.once('connect', resolve); });
         await addWorker('server-1');
         await backend.until(() => changes === 1);
 
+        const before = await backend.until(listener);
         await backend.db.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()");
-        await backend.until(async () => await isListening() === 1);
+        await backend.until(async () => await listener().then(pid => pid !== undefined && pid !== before));
         await addWorker('server-2');
         await backend.until(() => changes === 2);
         assert.equal((await backend.request('GET', '/health')).status, 200);

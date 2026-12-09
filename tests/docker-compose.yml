@@ -9,6 +9,9 @@ x-app: &app
   DB_NAME: thormail
   ENCRYPTION_KEY: only-for-the-tests
 
+# The application of the tests. It is a public address because ThorMail calls no other, but it only exists inside one container.
+x-public-address: &public-address 11.0.0.1
+
 services:
   postgres:
     build: ../docker/postgres
@@ -131,9 +134,39 @@ services:
     environment:
       <<: *app
       CONCURRENCY: 25
+      NODE_EXTRA_CA_CERTS: /certificate/certificate.pem
+    volumes:
+      - certificate:/certificate:ro
     depends_on:
+      certificate:
+        condition: service_completed_successfully
       app-backend:
         condition: service_healthy
+
+  # A certificate that exists only while the tests run.
+  certificate:
+    image: alpine/openssl:3.5.10
+    command: >-
+      req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=application -addext subjectAltName=IP:11.0.0.1
+      -keyout /certificate/key.pem -out /certificate/certificate.pem
+    volumes:
+      - certificate:/certificate
+
+  # Receives the status webhook. It adds its public address to the network of the worker, and nothing leaves that container.
+  application:
+    image: node:24-alpine
+    network_mode: service:app-worker
+    cap_add: [NET_ADMIN]
+    command: node /application/application.ts
+    environment:
+      PUBLIC_ADDRESS: *public-address
+    volumes:
+      - ./e2e/application:/application:ro
+      - certificate:/certificate:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080"]
+      interval: 1s
+      retries: 60
 
   app-dashboard:
     build:
@@ -176,14 +209,15 @@ services:
         npm test
     environment:
       OWNER_PASSWORD: Only-for-the-tests-1
+      PUBLIC_ADDRESS: *public-address
       NPM_CONFIG_UPDATE_NOTIFIER: "false"
     volumes:
       - ..:/repository:ro
     depends_on:
       app-backend:
         condition: service_healthy
-      app-worker:
-        condition: service_started
+      application:
+        condition: service_healthy
       app-dashboard:
         condition: service_started
       browser:
@@ -231,3 +265,6 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_healthy
+
+volumes:
+  certificate:

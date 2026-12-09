@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { call, createWorkspace, firstMail, inbox, install, OWNER, review, SMTP, SMTP_ADAPTER, type TestWorkspace, until } from './thormail.ts';
+import { callInTurn, createWorkspace, firstMail, inbox, install, OWNER, review, SMTP, SMTP_ADAPTER, type TestWorkspace, until } from './thormail.ts';
 
 let smtp: string;
 let shop: TestWorkspace;
@@ -125,12 +125,12 @@ test('a new person gets an invitation, creates a password with a code and enters
     const member = roles.find(({ preset }) => preset === 'member')!;
     await shop.manage('POST', '/api/members', { email, roleId: member.id });
     await firstMail(email);
-    await call('POST', '/api/auth/forgot-password', { body: { email } });
+    await callInTurn('forgot-password', { email });
     const code = await until('the code of the password', async () =>
         (await inbox(email)).map(({ HTML }) => />\s*(\d{6})\s*</.exec(HTML)?.[1]).find(Boolean));
     const password = 'A-new-Passw0rd!';
-    assert.equal((await call('POST', '/api/auth/reset-password', { body: { email, otp: code, newPassword: password } })).status, 200);
-    const { status, json } = await call('POST', '/api/auth/login', { body: { email, password } });
+    assert.equal((await callInTurn('reset-password', { email, otp: code, newPassword: password })).status, 200);
+    const { status, json } = await callInTurn('login', { email, password });
     assert.deepEqual([status, json.user.role?.preset, json.user.isOwner], [200, 'member', false]);
 });
 

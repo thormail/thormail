@@ -3,11 +3,12 @@ import { withTimeout } from '@thormail/shared/timeout';
 import type { WebhookResult } from '@thormail/shared/adapters/types';
 import type { Logger } from '@thormail/shared/logger';
 import { hashProviderMessage } from '@thormail/shared/provider-message';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { UUID } from '@thormail/shared/uuid';
 import type { ConfiguredAdapters } from '../adapters/configured-adapters.ts';
 import { HttpError } from '../http/errors.ts';
 import type { SuppressionList } from '../suppression/suppression-list.ts';
+import type { EarlyEvents, ProviderEvent } from './early-events.ts';
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
@@ -63,19 +64,22 @@ type Processed = { status: 'ok'; adapter_status: string; messageId: string } | {
 export class WebhookService {
     readonly #pool: Pool;
     readonly #adapters: ConfiguredAdapters;
+    readonly #early: EarlyEvents;
     readonly #suppression: SuppressionList;
     readonly #activity: QueueActivity;
     readonly #logger: Logger;
 
-    constructor({ pool, adapters, suppression, activity, logger }: {
+    constructor({ pool, adapters, early, suppression, activity, logger }: {
         pool: Pool;
         adapters: ConfiguredAdapters;
+        early: EarlyEvents;
         suppression: SuppressionList;
         activity: QueueActivity;
         logger: Logger;
     }) {
         this.#pool = pool;
         this.#adapters = adapters;
+        this.#early = early;
         this.#suppression = suppression;
         this.#activity = activity;
         this.#logger = logger;
@@ -104,12 +108,17 @@ export class WebhookService {
         }
         const processed: Processed[] = [];
         for (const result of [answer].flat()) {
-            processed.push(await this.#apply({ result, workspaceId, identifier, event }));
+            processed.push(await this.#process({ result, workspaceId, identifier, event }));
         }
         return processed;
     }
 
-    async #apply({ result, workspaceId, identifier, event }: {
+    /** Applies the results that arrived before the worker saved that their message was sent. */
+    async applyEarly(): Promise<void> {
+        await this.#early.apply(async (event, client) => { await this.#apply(event, client); });
+    }
+
+    async #process({ result, workspaceId, identifier, event }: {
         result: WebhookResult | null;
         workspaceId: string;
         identifier: string;
@@ -117,16 +126,32 @@ export class WebhookService {
     }): Promise<Processed> {
         if (!result?.messageId) return { status: 'ignored', reason: 'no_id_from_adapter' };
         const messageId = String(result.messageId);
-        const outcome = OUTCOMES.get(result.status);
-        const { rows: [job] } = await this.#pool.query<{ recipient: string | null }>(APPLY, [
-            hashProviderMessage({ workspaceId, identifier, messageId }), workspaceId, identifier,
+        const adapterStatus = String(result.status);
+        const found: ProviderEvent = {
+            workspaceId, identifier, adapterStatus, event, messageIdHash: hashProviderMessage({ workspaceId, identifier, messageId })
+        };
+        const isKnown = await this.#apply(found) || await this.#applyLater(found);
+        return isKnown ? { status: 'ok', adapter_status: adapterStatus, messageId } : { status: 'ignored', reason: 'not_found', messageId };
+    }
+
+    async #applyLater(event: ProviderEvent): Promise<boolean> {
+        const answer = await this.#early.save(event);
+        // The worker saved the send after the first look.
+        return answer === 'sent' ? this.#apply(event) : answer === 'saved';
+    }
+
+    /** Returns false if no message was sent with that ID. */
+    async #apply({ workspaceId, identifier, messageIdHash, adapterStatus, event }: ProviderEvent, database: Pool | PoolClient = this.#pool): Promise<boolean> {
+        const outcome = OUTCOMES.get(adapterStatus);
+        const { rows: [job] } = await database.query<{ recipient: string | null }>(APPLY, [
+            messageIdHash, workspaceId, identifier,
             outcome?.status ?? null, outcome?.keeps ?? [], outcome?.event ?? 'webhook_event',
-            outcome?.isFailure ? `Webhook: ${result.status}` : null,
-            { webhook_event: event, adapter_status: result.status, is_success: outcome === DELIVERED }
+            outcome?.isFailure ? `Webhook: ${adapterStatus}` : null,
+            { webhook_event: event, adapter_status: adapterStatus, is_success: outcome === DELIVERED }
         ]);
-        if (!job) return { status: 'ignored', reason: 'not_found', messageId };
+        if (!job) return false;
         this.#activity.mark(workspaceId);
         if (outcome === REJECTED && job.recipient) await this.#suppression.add(job.recipient);
-        return { status: 'ok', adapter_status: result.status, messageId };
+        return true;
     }
 }

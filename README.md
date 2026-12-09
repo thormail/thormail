@@ -17,6 +17,7 @@ It runs on your own server: an open-source alternative to SendGrid and Mailgun. 
 - **Shares the messages** between providers by priority, health, monthly limit or your own rules, such as the domain of the recipient.
 - **Sends at any scale.** The queue is in PostgreSQL. Add workers on any server that reaches it.
 - **Shows what happened to each message**, step by step, in a live dashboard in English and Spanish.
+- **Tells your application what happened.** Add `webhookUrl` to a message, and each result arrives there, signed and with retries ([how](docs/guides/api/send-messages.md#receive-the-changes-of-status)).
 - **Protects your reputation.** An address that does not exist goes to the suppression list and gets nothing more.
 - **Templates, batches, messages for later and alerts** in Slack, Telegram, Discord, ntfy, Opsgenie or a webhook.
 - **Connects with anything.** An adapter is a small npm package, so any provider of any channel fits: install one from the dashboard, or publish yours in the [open ecosystem](https://github.com/thormail/thormail-ecosystem).
