@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { networkInterfaces } from 'node:os';
-import { join } from 'node:path';
 import { before, test } from 'node:test';
-import { createWorkspace, firstMail, install, SMTP, SMTP_ADAPTER, type TestWorkspace, until } from './thormail.ts';
+import { API, createWorkspace, firstMail, install, SMTP, SMTP_ADAPTER, type TestWorkspace, until, withOwnRegistry } from './thormail.ts';
 
-const ROOT = process.env.REPOSITORY ?? '/repository';
 const APPLICATION = `https://${process.env.PUBLIC_ADDRESS}`;
 const CONTROL = process.env.APPLICATION_URL ?? 'http://app-worker:8080';
-const THORMAIL = process.env.THORMAIL_URL ?? 'http://app-backend:4000';
 
 /** Its provider tells the delivery before it answers that it accepted the message. Some real ones are that fast. */
 const QUICK_ADAPTER = `
@@ -96,21 +92,10 @@ test('an address of the own network is refused', async () => {
     }
 });
 
-test('a provider that tells the delivery before it answers does not lose it', async context => {
-    const { startNpmRegistry } = await import(join(ROOT, 'shared/test/npm-registry.ts')) as {
-        startNpmRegistry: (host: string) => Promise<{ url: string; close: () => void; publish: (name: string, version: string, code: string) => Promise<void> }>;
-    };
-    const host = Object.values(networkInterfaces()).flat().find(item => item?.family === 'IPv4' && !item.internal)!.address;
-    const npm = await startNpmRegistry(host);
-    await npm.publish('thormail-adapter-quick', '1.0.0', QUICK_ADAPTER);
-    await shop.manage('PUT', '/api/settings/global', { npm_registry: npm.url });
-    context.after(async () => {
-        await shop.manage('PUT', '/api/settings/global', { npm_registry: '' });
-        npm.close();
-    });
+test('a provider that tells the delivery before it answers does not lose it', () => withOwnRegistry({ 'thormail-adapter-quick': QUICK_ADAPTER }, async () => {
     const quick = await install('thormail-adapter-quick', '1.0.0');
     const workspace = await createWorkspace('Quick provider');
-    await workspace.connect(quick, { webhook: `${THORMAIL}/api/v1/webhooks/${workspace.id}/${quick}` });
+    await workspace.connect(quick, { webhook: `${API}/api/v1/webhooks/${workspace.id}/${quick}` });
 
     const { json } = await workspace.sendBatch({
         subject: 'Quick', webhookUrl: `${APPLICATION}/quick`, emails: Array.from({ length: 50 }, (_, index) => ({ to: `quick${index}@example.com` }))
@@ -120,4 +105,4 @@ test('a provider that tells the delivery before it answers does not lose it', as
         const own = events.filter(event => event.id === id).sort((one, other) => one.date.localeCompare(other.date));
         assert.deepEqual(own.map(({ event }) => event), ['sent', 'delivered']);
     }
-});
+}));

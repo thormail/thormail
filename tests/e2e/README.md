@@ -10,6 +10,7 @@ They use ThorMail as a person does: the Docker images of `docker/`, the public A
 | File | What it proves |
 |---|---|
 | `use-cases.test.ts` | What users do, from the first login to a message that arrives |
+| `flows.test.ts` | What the people who manage it do: repair and send again, rules, workspaces and keys, roles, the second step, alerts, adapters of an own registry |
 | `status-webhook.test.ts` | An application knows the results of its messages, also when it was down or the provider is faster than the worker |
 | `performance.test.ts` | Thousands of messages are accepted and delivered, each one once, in a reasonable time |
 | `structure.test.ts` | The rules of the code that no other tool checks |

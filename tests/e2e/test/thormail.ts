@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { networkInterfaces } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const API = process.env.THORMAIL_URL ?? 'http://app-backend:4000';
+export const API = process.env.THORMAIL_URL ?? 'http://app-backend:4000';
+export const ROOT = process.env.REPOSITORY ?? '/repository';
 const MAILBOX = process.env.MAILPIT_URL ?? 'http://mailpit:8025';
 export const OWNER = { email: 'owner@example.com', password: process.env.OWNER_PASSWORD ?? '' };
 
@@ -51,11 +54,20 @@ export async function until<Result>(what: string, check: () => Promise<Result>, 
     }
 }
 
+/** For the account, whose requests have a limit for each minute that all the tests share: it waits as long as the server says. */
+export async function callInTurn(path: string, body: object): Promise<Answer> {
+    for (;;) {
+        const answer = await call('POST', `/api/auth/${path}`, { body });
+        if (!answer.json.retryAfter) return answer;
+        await sleep(answer.json.retryAfter * 1000);
+    }
+}
+
 let session: Promise<string> | undefined;
 
 /** The session of the first user. All the tests of a file share it, because the login has a limit of attempts. */
 async function signIn(): Promise<string> {
-    const { status, json } = await call('POST', '/api/auth/login', { body: OWNER });
+    const { status, json } = await callInTurn('login', OWNER);
     if (status !== 200) throw new Error(`The login answered ${status}: ${JSON.stringify(json)}`);
     return json.token;
 }
@@ -109,6 +121,31 @@ export async function install(packageName: string, version: string): Promise<str
     await request(token, 'POST', '/api/modules/install-final', { packageName, tempPath: analysis.tempPath });
     const { modules } = await request(token, 'GET', '/api/modules/installed');
     return modules.find((adapter: { packageName: string }) => adapter.packageName === packageName).adapterKey;
+}
+
+/** The address of these tests for the containers of ThorMail. */
+export const ownAddress = (): string =>
+    Object.values(networkInterfaces()).flat().find(item => item?.family === 'IPv4' && !item.internal)!.address;
+
+interface NpmRegistry {
+    url: string;
+    close: () => void;
+    publish: (name: string, version: string, code: string) => Promise<void>;
+}
+
+/** Uses a registry of the tests in place of npm while the work runs, as a company with its own registry does. */
+export async function withOwnRegistry<Result>(packages: Record<string, string>, work: (registry: string) => Promise<Result>): Promise<Result> {
+    const { startNpmRegistry } = await import(join(ROOT, 'shared/test/npm-registry.ts')) as { startNpmRegistry: (host: string) => Promise<NpmRegistry> };
+    const token = await (session ??= signIn());
+    const npm = await startNpmRegistry(ownAddress());
+    try {
+        for (const [name, code] of Object.entries(packages)) await npm.publish(name, '1.0.0', code);
+        await request(token, 'PUT', '/api/settings/global', { npm_registry: npm.url });
+        return await work(npm.url);
+    } finally {
+        await request(token, 'PUT', '/api/settings/global', { npm_registry: '' });
+        npm.close();
+    }
 }
 
 export interface Mail {

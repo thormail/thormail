@@ -65,6 +65,10 @@ export async function startNpmRegistry(host = '127.0.0.1') {
             const published = packages.get(name)?.get(version);
             return published?.provenance ? answer(attestations(published)) : response.writeHead(404).end('{}');
         }
+        if (path.endsWith('/latest')) {
+            const latest = [...packages.get(path.slice(0, -'/latest'.length))?.values() ?? []].at(-1);
+            return latest ? answer(latest.manifest) : response.writeHead(404).end('{}');
+        }
         const [name = '', file] = path.split('/-/');
         const versions = packages.get(name);
         if (!versions) return response.writeHead(404).end('{}');
