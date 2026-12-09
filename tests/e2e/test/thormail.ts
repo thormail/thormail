@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
@@ -66,7 +67,7 @@ export async function callInTurn(path: string, body: object): Promise<Answer> {
 let session: Promise<string> | undefined;
 
 /** The session of the first user. All the tests of a file share it, because the login has a limit of attempts. */
-async function signIn(): Promise<string> {
+async function signInOwner(): Promise<string> {
     const { status, json } = await callInTurn('login', OWNER);
     if (status !== 200) throw new Error(`The login answered ${status}: ${JSON.stringify(json)}`);
     return json.token;
@@ -80,7 +81,7 @@ async function request(token: string, method: string, path: string, body?: unkno
 
 /** A new workspace, so the tests do not share adapters, rules or messages. */
 export async function createWorkspace(name: string) {
-    const first = await (session ??= signIn());
+    const first = await (session ??= signInOwner());
     const { id } = await request(first, 'POST', '/api/workspace', { name });
     const { token } = await request(first, 'POST', '/api/workspace/switch', { workspaceId: id });
     const { api_key: apiKey } = await request(token, 'GET', `/api/workspace/${id}`);
@@ -89,6 +90,8 @@ export async function createWorkspace(name: string) {
 
     return {
         id: id as string,
+        /** The codes and the invitations of the people go out with this workspace. */
+        sendsTheEmailsOfThorMail: () => request(token, 'PUT', '/api/settings/global', { transactional_workspace_id: id }),
         apiKey: apiKey as string,
         /** What the dashboard does. It throws if the answer is an error. */
         manage: (method: string, path: string, body?: unknown) => request(token, method, path, body),
@@ -109,14 +112,14 @@ export type TestWorkspace = Awaited<ReturnType<typeof createWorkspace>>;
 
 /** The review that the owner sees before installing an adapter from npm. */
 export async function review(packageName: string, version: string): Promise<{ name: string; status: string; details: string }[]> {
-    const token = await (session ??= signIn());
+    const token = await (session ??= signInOwner());
     const { analysis } = await request(token, 'POST', '/api/modules/analyze', { packageName, version });
     return analysis.auditLog;
 }
 
 /** Installs an adapter from npm, as the dashboard does. @returns Its identifier. */
 export async function install(packageName: string, version: string): Promise<string> {
-    const token = await (session ??= signIn());
+    const token = await (session ??= signInOwner());
     const { analysis } = await request(token, 'POST', '/api/modules/analyze', { packageName, version });
     await request(token, 'POST', '/api/modules/install-final', { packageName, tempPath: analysis.tempPath });
     const { modules } = await request(token, 'GET', '/api/modules/installed');
@@ -136,7 +139,7 @@ interface NpmRegistry {
 /** Uses a registry of the tests in place of npm while the work runs, as a company with its own registry does. */
 export async function withOwnRegistry<Result>(packages: Record<string, string>, work: (registry: string) => Promise<Result>): Promise<Result> {
     const { startNpmRegistry } = await import(join(ROOT, 'shared/test/npm-registry.ts')) as { startNpmRegistry: (host: string) => Promise<NpmRegistry> };
-    const token = await (session ??= signIn());
+    const token = await (session ??= signInOwner());
     const npm = await startNpmRegistry(ownAddress());
     try {
         for (const [name, code] of Object.entries(packages)) await npm.publish(name, '1.0.0', code);
@@ -146,6 +149,30 @@ export async function withOwnRegistry<Result>(packages: Record<string, string>, 
         await request(token, 'PUT', '/api/settings/global', { npm_registry: '' });
         npm.close();
     }
+}
+
+export const signIn = (email: string, password: string) => callInTurn('login', { email, password });
+
+/** The last code that arrived to recover a password. */
+export const passwordCode = (email: string) => until(`the code of ${email}`, async () =>
+    (await inbox(email)).map(({ HTML }) => />\s*(\d{6})\s*</.exec(HTML)?.[1]).find(Boolean));
+
+/** Adds a person with the role, who creates a password with the code of the email. @returns Their session. */
+export async function addPerson(workspace: TestWorkspace, email: string, roleId: string, password: string): Promise<{ token: string; user: object }> {
+    await workspace.manage('POST', '/api/members', { email, roleId });
+    await callInTurn('forgot-password', { email });
+    const { status } = await callInTurn('reset-password', { email, otp: await passwordCode(email), newPassword: password });
+    if (status !== 200) throw new Error(`The password of ${email} was not saved: ${status}`);
+    return (await signIn(email, password)).json;
+}
+
+/** The code of an authenticator app (RFC 6238). */
+export function codeOf(secret: string, time: number): string {
+    const bits = [...secret].map(letter => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(letter).toString(2).padStart(5, '0')).join('');
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(Math.floor(time / 30_000)));
+    const hash = createHmac('sha1', Buffer.from(bits.match(/.{8}/g)!.map(byte => Number.parseInt(byte, 2)))).update(counter).digest();
+    return String((hash.readUInt32BE(hash.at(-1)! & 0x0f) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
 export interface Mail {

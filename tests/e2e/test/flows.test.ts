@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { before, test } from 'node:test';
-import { call, callInTurn, createWorkspace, firstMail, inbox, install, ownAddress, SMTP, SMTP_ADAPTER, type TestWorkspace, until, withOwnRegistry } from './thormail.ts';
+import { addPerson, call, codeOf, createWorkspace, firstMail, install, ownAddress, SMTP, signIn, SMTP_ADAPTER, type TestWorkspace, until, withOwnRegistry } from './thormail.ts';
 
 /** Complete flows of the people who manage ThorMail, with the requests that the dashboard makes. */
 
@@ -31,6 +30,7 @@ before(async () => {
     smtp = await install(SMTP_ADAPTER.name, SMTP_ADAPTER.version);
     shop = await createWorkspace('Flows');
     await shop.connect(smtp, SMTP);
+    await shop.sendsTheEmailsOfThorMail();
 });
 
 const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString();
@@ -40,29 +40,6 @@ const jobOf = async (workspace: TestWorkspace, to: string) =>
 
 const configuredIn = async (workspace: TestWorkspace) =>
     (await workspace.manage('GET', '/api/workspace/config') as { identifier: string; isConfigured: boolean }[]).filter(({ isConfigured }) => isConfigured).map(({ identifier }) => identifier);
-
-const signIn = (email: string, password: string) => callInTurn('login', { email, password });
-
-/** The code of an authenticator app (RFC 6238). */
-function codeOf(secret: string, time: number): string {
-    const bits = [...secret].map(letter => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(letter).toString(2).padStart(5, '0')).join('');
-    const counter = Buffer.alloc(8);
-    counter.writeBigUInt64BE(BigInt(Math.floor(time / 30_000)));
-    const hash = createHmac('sha1', Buffer.from(bits.match(/.{8}/g)!.map(byte => Number.parseInt(byte, 2)))).update(counter).digest();
-    return String((hash.readUInt32BE(hash.at(-1)! & 0x0f) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
-
-/** Adds a person with the role, who creates a password with the code of the email. */
-async function addPerson(workspace: TestWorkspace, email: string, roleId: string, password: string): Promise<string> {
-    await shop.manage('PUT', '/api/settings/global', { transactional_workspace_id: shop.id });
-    await workspace.manage('POST', '/api/members', { email, roleId });
-    await callInTurn('forgot-password', { email });
-    const code = await until(`the code of ${email}`, async () => (await inbox(email)).map(({ HTML }) => />\s*(\d{6})\s*</.exec(HTML)?.[1]).find(Boolean));
-    assert.equal((await callInTurn('reset-password', { email, otp: code, newPassword: password })).status, 200);
-    const { status, json } = await signIn(email, password);
-    assert.equal(status, 200);
-    return json.token as string;
-}
 
 test('a message fails, a person finds why, repairs the provider and sends it again', async () => {
     const workspace = await createWorkspace('Repair');
@@ -185,7 +162,7 @@ test('a person only does what the role allows, and the changes of the role apply
     const workspace = await createWorkspace('Team');
     const { id: roleId } = await workspace.manage('POST', '/api/roles', { name: 'Support', permissions: ['queue.view'] });
     const email = 'support@example.com';
-    const token = await addPerson(workspace, email, roleId, 'Support-Passw0rd!');
+    const { token } = await addPerson(workspace, email, roleId, 'Support-Passw0rd!');
     const ask = async (path: string) => (await call('GET', path, { headers: bearer(token) })).status;
     assert.deepEqual([await ask('/api/queue/jobs'), await ask('/api/templates')], [200, 403]);
 
@@ -206,7 +183,7 @@ test('a person protects the account with the second step, loses the phone and en
     const email = 'careful@example.com';
     const [first, password] = ['Careful-Passw0rd!', 'Another-Passw0rd!'];
     const roles = await shop.manage('GET', '/api/roles') as { id: string; preset: string | null }[];
-    const opened = await addPerson(shop, email, roles.find(({ preset }) => preset === 'member')!.id, first);
+    const { token: opened } = await addPerson(shop, email, roles.find(({ preset }) => preset === 'member')!.id, first);
     const as = async (token: string, method: string, path: string, body?: object) => call(method, `/api/auth/${path}`, { body, headers: bearer(token) });
 
     assert.equal((await as(opened, 'PUT', 'profile', { firstName: 'Careful' })).json.user.firstName, 'Careful');
@@ -240,7 +217,7 @@ test('an owner helps a person who lost the phone and the recovery codes', async 
     const email = 'lost@example.com';
     const password = 'Lost-Passw0rd!';
     const roles = await shop.manage('GET', '/api/roles') as { id: string; preset: string | null }[];
-    const token = await addPerson(shop, email, roles.find(({ preset }) => preset === 'member')!.id, password);
+    const { token } = await addPerson(shop, email, roles.find(({ preset }) => preset === 'member')!.id, password);
     const { json: { secret } } = await call('POST', '/api/auth/two-step/start', { body: { password }, headers: bearer(token) });
     await call('POST', '/api/auth/two-step/on', { body: { code: codeOf(secret, Date.now()) }, headers: bearer(token) });
     assert.equal((await signIn(email, password)).json.twoStep, true);

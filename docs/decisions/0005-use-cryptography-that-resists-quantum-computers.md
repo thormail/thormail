@@ -23,6 +23,7 @@ A large quantum computer could break public key cryptography, such as RSA and el
 | Sessions, adapter approvals and recovery codes | HMAC-SHA256 | Yes, with a random `JWT_SECRET` |
 | Passwords | bcrypt | Yes. The weak point is a password that is easy to guess |
 | API keys | 192 random bits | Yes |
+| Signature of the status webhook | HMAC-SHA256 with the API key | Yes |
 | TLS to providers, npm and PostgreSQL | Hybrid key exchange `X25519MLKEM768` | Yes, if the other side also supports it |
 | TLS certificates | RSA or elliptic curves of each server | Not yet. The public certificate authorities decide it |
 
