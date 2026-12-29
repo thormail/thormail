@@ -23,7 +23,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^14.1.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@thormail/shared": "file:../shared",
     "bcryptjs": "^3.0.3",
     "express": "^5.2.1",
@@ -32,10 +32,10 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "socket.io-client": "^4.8.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "private": true,
   "engines": {
